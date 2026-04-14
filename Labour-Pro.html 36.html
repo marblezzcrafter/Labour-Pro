@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1a56db">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Labour-Pro">
+<title>Labour-Pro</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Labour-Pro%22%2C%22short_name%22%3A%22Labour-Pro%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231a56db%22%2C%22theme_color%22%3A%22%231a56db%22%7D">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>
+:root{
+  --p:#1a56db;--pd:#1e3a8a;--p2:#3b82f6;
+  --g:#059669;--g2:#d1fae5;
+  --r:#dc2626;--r2:#fee2e2;
+  --o:#d97706;--o2:#fef3c7;
+  --bg:#f0f4ff;--card:#fff;
+  --txt:#111827;--sub:#6b7280;--brd:#e5e7eb;
+  --rad:12px;--sh:0 2px 10px rgba(26,86,219,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;padding-bottom:28px;}
+.screen.active{display:block;}
+.top{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 3px 14px rgba(26,86,219,.3);}
+.top h1{font-size:17px;font-weight:800;}
+.tbtn{background:rgba(255,255,255,.18);border:none;color:#fff;font-size:13px;font-weight:700;cursor:pointer;padding:7px 12px;border-radius:8px;}
+.tbtn:active{background:rgba(255,255,255,.32);}
+.card{background:var(--card);border-radius:var(--rad);padding:15px;margin:9px 12px;box-shadow:var(--sh);}
+.btn{display:block;width:100%;padding:13px;border:none;border-radius:var(--rad);font-size:15px;font-weight:700;cursor:pointer;margin-bottom:9px;transition:.12s;}
+.btn:active{opacity:.82;transform:scale(.99);}
+.bp{background:var(--p);color:#fff;}
+.bg{background:var(--g);color:#fff;}
+.br{background:var(--r);color:#fff;}
+.bo{background:var(--o);color:#fff;}
+.bw{background:#fff;color:var(--p);border:2px solid var(--p);}
+.bsm{padding:6px 12px;font-size:12px;width:auto;display:inline-block;margin:0;border-radius:8px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:9px;font-size:15px;color:var(--txt);background:#fff;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--p);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:9px 12px;}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 12px;}
+.sc{background:var(--card);border-radius:var(--rad);padding:14px 10px;text-align:center;box-shadow:var(--sh);cursor:pointer;border:2px solid transparent;transition:.12s;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--p),var(--p2));}
+.sc:active{transform:scale(.97);border-color:var(--p);}
+.sc .n{font-size:24px;font-weight:900;color:var(--p);line-height:1.1;}
+.sc .l{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.sc .tap{font-size:10px;color:var(--p);margin-top:3px;opacity:.7;}
+.mi{background:var(--card);border-radius:var(--rad);padding:16px 8px;text-align:center;cursor:pointer;box-shadow:var(--sh);border:2px solid transparent;transition:.12s;}
+.mi:active{border-color:var(--p);background:#eff6ff;transform:scale(.97);}
+.mi .ic{font-size:24px;}
+.mi .mt{font-size:12px;font-weight:800;margin-top:5px;color:var(--txt);}
+.li{background:var(--card);border-radius:var(--rad);padding:12px 13px;margin:4px 12px;box-shadow:var(--sh);display:flex;justify-content:space-between;align-items:center;}
+.li .nm{font-weight:800;font-size:14px;}
+.li .sb{font-size:12px;color:var(--sub);margin-top:2px;}
+.bad{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;}
+.gr{background:#d1fae5;color:#065f46;}
+.rd{background:#fee2e2;color:#991b1b;}
+.yl{background:#fef3c7;color:#92400e;}
+.bl{background:#dbeafe;color:#1e40af;}
+.vi{background:#ede9fe;color:#5b21b6;}
+.tgl{position:relative;width:46px;height:25px;flex-shrink:0;}
+.tgl input{opacity:0;width:0;height:0;}
+.ts{position:absolute;cursor:pointer;inset:0;background:#d1d5db;border-radius:25px;transition:.25s;}
+.ts:before{position:absolute;content:"";height:19px;width:19px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tgl input:checked+.ts{background:var(--p);}
+.tgl input:checked+.ts:before{transform:translateX(21px);}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--brd);}
+.trow:last-child{border-bottom:none;}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--brd);overflow-x:auto;position:sticky;top:53px;z-index:100;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:11px 15px;font-size:13px;font-weight:800;cursor:pointer;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap;transition:.15s;}
+.tab.on{color:var(--p);border-bottom-color:var(--p);}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:flex-end;}
+.mov.open{display:flex;}
+.mod{background:#fff;border-radius:18px 18px 0 0;padding:20px 16px 32px;width:100%;max-height:91vh;overflow-y:auto;}
+.mod h2{font-size:17px;font-weight:800;margin-bottom:14px;}
+.mclose{float:right;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;margin-top:-3px;color:var(--sub);}
+.alp{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#fff;padding:10px 20px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90%;text-align:center;display:none;}
+.nb{background:#fef3c7;border-left:4px solid #f59e0b;padding:10px 13px;margin:4px 12px;border-radius:0 10px 10px 0;font-size:13px;}
+.st{font-size:11px;font-weight:800;padding:13px 13px 4px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;}
+.sep{height:1px;background:var(--brd);margin:8px 0;}
+.empty{text-align:center;padding:36px 18px;color:var(--sub);}
+.empty .ei{font-size:40px;margin-bottom:8px;}
+.loading{text-align:center;padding:28px;color:var(--sub);font-size:13px;}
+.pprint{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.pprint button{padding:12px;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;}
+.ppdf{background:var(--p);color:#fff;}
+.pprn{background:#f3f4f6;color:var(--txt);border:1.5px solid var(--brd)!important;}
+.bi-row{background:#f8faff;border-radius:11px;padding:13px;margin-bottom:11px;border:1.5px solid #e0e7ff;}
+.bkp-hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:14px;padding:18px;margin:12px;color:#fff;text-align:center;}
+/* LOGIN */
+#LS{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;background:linear-gradient(160deg,#1a56db 0%,#1e3a8a 50%,#0f172a 100%);padding:18px;}
+.lcard{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:356px;box-shadow:0 24px 60px rgba(0,0,0,.4);}
+.pds{display:flex;justify-content:center;gap:13px;margin:13px 0;}
+.pd{width:14px;height:14px;border-radius:50%;border:2px solid var(--p);transition:.2s;}
+.pd.f{background:var(--p);}
+.pp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+.pb{padding:14px;border:1.5px solid var(--brd);border-radius:10px;font-size:20px;font-weight:800;background:#fff;cursor:pointer;transition:.1s;}
+.pb:active{background:#dbeafe;border-color:var(--p);}
+@media(min-width:600px){body{max-width:560px;margin:0 auto;}.g4{grid-template-columns:repeat(4,1fr);}.g2{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+<div class="alp" id="AP"></div>
+
+<!-- PIN: instant load (non-module) -->
+<script>
+window._pin='';
+function PP(v){if(window._pin.length<4){window._pin+=v;_upP();if(window._pin.length===4)setTimeout(function(){window._doLogin&&window._doLogin();},280);}}
+function PD(){window._pin=window._pin.slice(0,-1);_upP();}
+function PC(){window._pin='';_upP();}
+function _upP(){for(var i=0;i<4;i++){var e=document.getElementById('d'+i);if(e)e.classList.toggle('f',i<window._pin.length);}}
+function doLogin(){window._doLogin?window._doLogin():0;}
+function logout(){window._logout&&window._logout();}
+function go(s){window._go&&window._go(s);}
+function back(){window._back&&window._back();}
+function cm(id){var e=document.getElementById(id);if(e)e.classList.remove('open');}
+function om(id){var e=document.getElementById(id);if(e){e.classList.add('open');;}}
+</script>
+
+<!-- ===== LOGIN ===== -->
+<div id="LS">
+  <div style="font-size:52px;margin-bottom:4px;">&#127959;&#65039;</div>
+  <div style="color:#fff;font-size:28px;font-weight:900;letter-spacing:-1px;">Labour-Pro</div>
+  <div style="color:rgba(255,255,255,.55);font-size:13px;margin-bottom:24px;">Marble Labour Management</div>
+  <div class="lcard">
+    <div class="fg"><label>Mobile Number</label>
+      <input type="tel" id="LMob" maxlength="10" placeholder="10 digit mobile" style="font-size:17px;letter-spacing:2px;text-align:center;">
+    </div>
+    <label style="font-size:11px;color:var(--sub);font-weight:800;text-transform:uppercase;letter-spacing:.4px;">4-Digit PIN</label>
+    <div class="pds"><div class="pd" id="d0"></div><div class="pd" id="d1"></div><div class="pd" id="d2"></div><div class="pd" id="d3"></div></div>
+    <div class="pp">
+      <button class="pb" onclick="PP('1')">1</button><button class="pb" onclick="PP('2')">2</button><button class="pb" onclick="PP('3')">3</button>
+      <button class="pb" onclick="PP('4')">4</button><button class="pb" onclick="PP('5')">5</button><button class="pb" onclick="PP('6')">6</button>
+      <button class="pb" onclick="PP('7')">7</button><button class="pb" onclick="PP('8')">8</button><button class="pb" onclick="PP('9')">9</button>
+      <button class="pb" onclick="PC()" style="color:var(--r);font-size:12px;">Saaf</button>
+      <button class="pb" onclick="PP('0')">0</button>
+      <button class="pb" onclick="PD()">&#9003;</button>
+    </div>
+    <button class="btn bp" style="margin-top:13px;" onclick="doLogin()">Login Karo</button>
+    <div id="LE" style="color:var(--r);font-size:13px;text-align:center;min-height:16px;margin-top:4px;"></div>
+  </div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div id="AD" class="screen">
+  <div class="top"><h1>&#127959;&#65039; Labour-Pro</h1><button class="tbtn" onclick="logout()">Logout</button></div>
+  <div id="AN"></div>
+  <div class="st">&#128202; Overview — Tap karo detail ke liye</div>
+  <div class="g2">
+    <div class="sc" onclick="showDet('total')"><div class="n" id="sTM">-</div><div class="l">Total Log</div><div class="tap">&#128070; Tap</div></div>
+    <div class="sc" onclick="showDet('today')"><div class="n" id="sTP">-</div><div class="l">Aaj Aaye</div><div class="tap">&#128070; Tap</div></div>
+    <div class="sc" onclick="showDet('sites')"><div class="n" id="sAS">-</div><div class="l">Active Sites</div><div class="tap">&#128070; Tap</div></div>
+    <div class="sc" onclick="showDet('due')"><div class="n" id="sDue" style="font-size:15px;">-</div><div class="l">Total Due &#8377;</div><div class="tap">&#128070; Tap</div></div>
+    <div class="sc" onclick="showDet('mach')" style="grid-column:span 2;"><div class="n" id="sMC">-</div><div class="l">Total Machines — Tap karo location dekho</div><div class="tap">&#128070; Tap</div></div>
+  </div>
+  <div class="st">&#128203; Modules</div>
+  <div class="g4" id="adminMods"></div>
+</div>
+
+<!-- ===== LABOUR DASHBOARD ===== -->
+<div id="LD" class="screen">
+  <div class="top"><h1 id="LDT">&#128119; Dashboard</h1><button class="tbtn" onclick="logout()">Logout</button></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <div><div style="font-size:18px;font-weight:800;" id="LDN">-</div><div style="font-size:13px;color:var(--sub);margin-top:2px;" id="LDR">-</div></div>
+    <div style="font-size:34px;">&#128119;</div>
+  </div>
+  <div class="card" id="CIC">
+    <div style="font-weight:800;font-size:14px;margin-bottom:9px;">&#128205; Aaj Ki Hazri</div>
+    <div id="CIS">Loading...</div>
+    <div id="CIA" style="margin-top:9px;"></div>
+  </div>
+  <div class="g2">
+    <div class="sc" style="cursor:default;"><div class="n" id="LHz">-</div><div class="l">Kul Hazri</div></div>
+    <div class="sc" style="cursor:default;"><div class="n" id="LEa" style="font-size:15px;">-</div><div class="l">Total Bana</div></div>
+    <div class="sc" style="cursor:default;"><div class="n" id="LPd" style="font-size:15px;">-</div><div class="l">Mila &#8377;</div></div>
+    <div class="sc" style="cursor:default;"><div class="n" id="LAv" style="font-size:15px;">-</div><div class="l">Advance &#8377;</div></div>
+  </div>
+  <div class="st">&#127974; Advance History</div>
+  <div id="LAL"></div>
+</div>
+
+<!-- ===== SUPERVISOR ===== -->
+<div id="SD" class="screen">
+  <div class="top"><h1>&#128104;&#8205;&#128188; Supervisor</h1><button class="tbtn" onclick="logout()">Logout</button></div>
+  <div class="g4" id="supMods"></div>
+</div>
+
+<!-- ===== LABOUR MODULE ===== -->
+<div id="LM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128119; Labour</h1><button class="tbtn" onclick="oAL()">+ Naya</button></div>
+  <div style="padding:8px 12px;"><input type="text" id="LSR" placeholder="&#128269; Search naam ya mobile..." oninput="fLab()" style="width:100%;padding:9px 12px;border:1.5px solid var(--brd);border-radius:9px;font-size:14px;background:#fff;"></div>
+  <div id="LLst"><div class="loading">Loading...</div></div>
+  <div id="LPage" style="display:flex;justify-content:center;gap:8px;padding:10px;"></div>
+</div>
+
+<!-- ===== SITES MODULE ===== -->
+<div id="SM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#127970; Sites</h1><button class="tbtn" onclick="oAS()">+ Naya</button></div>
+  <div id="SLst"><div class="loading">Loading...</div></div>
+</div>
+
+<!-- ===== HAZRI MODULE ===== -->
+<div id="AM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128197; Hazri</h1></div>
+  <div class="tabs">
+    <div class="tab on" onclick="aTab('T',this)">Aaj</div>
+    <div class="tab" onclick="aTab('H',this)">History</div>
+    <div class="tab" onclick="aTab('M',this)">Manual</div>
+  </div>
+  <div id="aT"></div>
+  <div id="aH" style="display:none;"></div>
+  <div id="aM" style="display:none;"></div>
+</div>
+
+<!-- ===== PAYMENT MODULE ===== -->
+<div id="PM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128176; Payments</h1></div>
+  <div class="tabs">
+    <div class="tab on" onclick="pTab('D',this)">Due List</div>
+    <div class="tab" onclick="pTab('W',this)">Weekly</div>
+    <div class="tab" onclick="pTab('MN',this)">Monthly</div>
+    <div class="tab" onclick="pTab('H',this)">History</div>
+    <div class="tab" onclick="pTab('F',this)">PDF/Print</div>
+  </div>
+  <div id="pD"></div>
+  <div id="pW" style="display:none;"></div>
+  <div id="pMN" style="display:none;"></div>
+  <div id="pH" style="display:none;"></div>
+  <div id="pF" style="display:none;"></div>
+</div>
+
+<!-- ===== ADVANCE MODULE ===== -->
+<div id="AVM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#127974; Advance</h1><button class="tbtn" onclick="oADV()">+ Entry</button></div>
+  <div id="AVLst"><div class="loading">Loading...</div></div>
+</div>
+
+<!-- ===== KHARCHA MODULE ===== -->
+<div id="EM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#129534; Kharcha</h1><button class="tbtn" onclick="oEXP()">+ Naya</button></div>
+  <div id="ELst"><div class="loading">Loading...</div></div>
+</div>
+
+<!-- ===== MACHINES MODULE ===== -->
+<div id="MM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#9881;&#65039; Machines</h1><button class="tbtn" onclick="oMC()">+ Naya</button></div>
+  <div class="tabs">
+    <div class="tab on" onclick="mTab('L',this)">&#128205; Abhi Kahan</div>
+    <div class="tab" onclick="mTab('H',this)">&#128203; Transfer Log</div>
+    <div class="tab" onclick="mTab('S',this)">&#128202; Summary</div>
+  </div>
+  <div id="MLst"></div>
+  <div id="MTLog" style="display:none;"></div>
+  <div id="MTSum" style="display:none;"></div>
+</div>
+
+<!-- ===== REPORTS MODULE ===== -->
+<div id="RM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128202; Reports</h1></div>
+  <div class="card">
+    <div class="fg"><label>Date Se</label><input type="text" id="RF" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+    <div class="fg"><label>Date Tak</label><input type="text" id="RT" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+    <div class="fg"><label>Site (Optional)</label><select id="RST"><option value="">Sabhi Sites</option></select></div>
+  </div>
+  <div class="g4">
+    <div class="mi" onclick="mkR('att')"><div class="ic">&#128197;</div><div class="mt">Hazri</div></div>
+    <div class="mi" onclick="mkR('pay')"><div class="ic">&#128176;</div><div class="mt">Payment</div></div>
+    <div class="mi" onclick="mkR('adv')"><div class="ic">&#127974;</div><div class="mt">Advance</div></div>
+    <div class="mi" onclick="mkR('exp')"><div class="ic">&#129534;</div><div class="mt">Kharcha</div></div>
+    <div class="mi" onclick="mkR('mach')"><div class="ic">&#9881;&#65039;</div><div class="mt">Machine</div></div>
+    <div class="mi" onclick="mkR('site')"><div class="ic">&#127970;</div><div class="mt">Site Summary</div></div>
+    <div class="mi" onclick="mkR('all')" style="grid-column:span 2;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid var(--p);"><div class="ic">&#128230;</div><div class="mt" style="color:var(--p);">Poora Report (Sabhi 6)</div></div>
+  </div>
+</div>
+
+<!-- ===== RUNNING BILL ===== -->
+<div id="BM" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128196; Running Bill</h1></div>
+  <div class="card">
+    <div class="fg"><label>Client Naam *</label><input type="text" id="BC" placeholder="Client ka naam"></div>
+    <div class="fg"><label>Site</label><select id="BS"><option value="">Select karo</option></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="fg"><label>Bill Number</label><input type="text" id="BN" placeholder="Bill no."></div>
+      <div class="fg"><label>Date</label><input type="text" id="BD" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:11px;">&#128208; Measurement Items</div>
+    <div id="BIT"></div>
+    <button class="btn bw" onclick="addBI()" style="font-size:14px;">+ Item Add Karo</button>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:10px;">&#128176; Bill Summary</div>
+    <div class="trow"><span style="font-weight:700;font-size:14px;">GST Include Karo</span><label class="tgl"><input type="checkbox" id="GT" onchange="calcB()"><span class="ts"></span></label></div>
+    <div id="GP" style="display:none;padding-top:9px;"><div class="fg"><label>GST %</label><input type="number" id="GPCT" value="18" onchange="calcB()"></div></div>
+    <div class="sep"></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;"><span style="font-size:14px;">Sub Total</span><span id="BSb" style="font-weight:700;">&#8377;0</span></div>
+    <div id="GRW" style="display:none;"><div style="display:flex;justify-content:space-between;padding:7px 0;"><span id="GL" style="font-size:14px;">GST (18%)</span><span id="BG" style="font-weight:700;">&#8377;0</span></div></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--brd);"><span style="font-size:14px;">Total</span><span id="BTot" style="font-weight:700;">&#8377;0</span></div>
+    <div class="sep"></div>
+    <div style="font-weight:800;font-size:14px;margin:7px 0 5px;">Advance (Party Se Mila)</div>
+    <div id="advEntries"></div>
+    <button class="btn bw" onclick="addAdvEntry()" style="font-size:13px;padding:8px;">+ Advance Entry Add Karo</button>
+    <div class="sep"></div>
+    <div style="display:flex;justify-content:space-between;padding:11px 0;font-weight:800;font-size:19px;border-top:2px solid var(--brd);">
+      <span>NET DUE</span><span id="BNetDue" style="color:var(--r);">&#8377;0</span>
+    </div>
+    <div class="pprint">
+      <button class="pprn" onclick="genBill('print')">&#128424;&#65039; Print</button>
+      <button class="ppdf" onclick="genBill('pdf')">&#128229; PDF Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div id="SET" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128295; Settings</h1></div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:11px;">&#127970; Company Details</div>
+    <div class="fg"><label>Company / Contractor Naam</label><input type="text" id="SCO" placeholder="Aapka naam"></div>
+    <div class="fg"><label>Contact Number</label><input type="tel" id="SCT" placeholder="Mobile"></div>
+    <div class="fg"><label>Address</label><input type="text" id="SADR" placeholder="Address"></div>
+    <button class="btn bp" onclick="saveSET()">Save Karo</button>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:11px;">&#128273; Admin PIN Change</div>
+    <div class="fg"><label>Naya PIN (4 digit)</label><input type="password" id="NP" maxlength="4" placeholder="Naya PIN"></div>
+    <button class="btn bo" onclick="chPin()">PIN Change Karo</button>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:3px;">&#128274; Access Control — Supervisor</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:12px;">Supervisor ko kya access dena hai — aap decide karo</div>
+    <div id="ACList"><div class="loading">Loading...</div></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:3px;">&#9889; Features On/Off</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:12px;">Koi bhi feature aap on ya off kar sakte ho</div>
+    <div id="FTList"><div class="loading">Loading...</div></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:3px;">&#128205; Geofencing Sites</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:10px;">Jin sites pe geofencing set hai</div>
+    <div id="GFList"></div>
+    <div style="font-size:12px;color:var(--sub);margin-top:6px;">Site add/edit karte waqt location capture karo</div>
+  </div>
+</div>
+
+<!-- ===== BACKUP ===== -->
+<div id="BKP" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128274; Backup</h1></div>
+  <div class="bkp-hero">
+    <div style="font-size:34px;margin-bottom:6px;">&#128274;</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:3px;">Secure Backup System</div>
+    <div style="font-size:12px;opacity:.75;">Double Lock — Admin PIN + Backup Password</div>
+  </div>
+  <div id="bkpLock">
+    <div class="card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:11px;">&#128273; Backup Unlock Karo</div>
+      <div class="fg"><label>Backup Password</label><input type="password" id="bkpPwd" placeholder="Backup password daalo"></div>
+      <button class="btn bp" onclick="unlockBkp()">&#128275; Unlock Karo</button>
+      <button class="btn bw" onclick="om('mBkpSet')">Pehli Baar — Password Set Karo</button>
+    </div>
+  </div>
+  <div id="bkpOpen" style="display:none;">
+    <div class="card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:11px;">&#128190; Backup Actions</div>
+      <button class="btn bg" onclick="createBkp()">&#128230; Abhi Backup Lo (Cloud + Download)</button>
+      <button class="btn bp" onclick="loadBkps()">&#128203; Sabhi Backups Dekho</button>
+    </div>
+    <div id="bkpList"></div>
+  </div>
+</div>
+
+<!-- ===== SUP SCREENS ===== -->
+<div id="SAT" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128197; Hazri</h1></div>
+  <div id="SATL"><div class="loading">Loading...</div></div>
+</div>
+<div id="SMG" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128172; Site Message</h1></div>
+  <div class="card">
+    <div class="fg"><label>Site</label><select id="MGS"><option value="">Select karo</option></select></div>
+    <div class="fg"><label>Message / Problem</label><textarea id="MGT" rows="3" placeholder="Yahan likhoo..."></textarea></div>
+    <button class="btn bp" onclick="sendMG()">&#128228; Bhejo</button>
+  </div>
+  <div id="MGL"></div>
+</div>
+<div id="DW" class="screen">
+  <div class="top"><button class="tbtn" onclick="back()">&#8592; Wapas</button><h1>&#128221; Daily Kaam</h1></div>
+  <div class="card">
+    <div class="fg"><label>Date</label><input type="text" id="DWD" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+    <div class="fg"><label>Sites Visit Kiye</label><input type="text" id="DWS" placeholder="Site naam comma se"></div>
+    <div class="fg"><label>Aaj Ka Kaam</label><textarea id="DWT" rows="3" placeholder="Kya kiya aaj..."></textarea></div>
+    <button class="btn bp" onclick="saveDW()">Save Karo</button>
+  </div>
+  <div id="DWL"></div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Detail -->
+<div class="mov" id="mDET"><div class="mod">
+  <button class="mclose" onclick="cm('mDET')">&#10005;</button>
+  <h2 id="detT">Detail</h2>
+  <div id="detB"></div>
+</div></div>
+
+<!-- Labour -->
+<div class="mov" id="mL"><div class="mod">
+  <button class="mclose" onclick="cm('mL')">&#10005;</button>
+  <h2 id="mLT">Naya Labour</h2>
+  <div class="fg"><label>Naam *</label><input type="text" id="lN" placeholder="Poora naam"></div>
+  <div class="fg"><label>Designation *</label>
+    <select id="lRo"><option value="labour">Labour</option><option value="mason">Mession (Mason)</option><option value="polisher">Polisher</option><option value="supervisor">Supervisor</option></select>
+  </div>
+  <div class="fg"><label>Mobile * (Login ID)</label><input type="tel" id="lM" maxlength="10" placeholder="10 digit"></div>
+  <div class="fg"><label>4-Digit PIN *</label><input type="password" id="lP" maxlength="4" placeholder="Login PIN"></div>
+  <div class="fg"><label>Rate &#8377; per Hazri</label><input type="number" id="lR" placeholder="Daily rate"></div>
+  <input type="hidden" id="lEI">
+  <button class="btn bp" onclick="saveLab()">Save Karo</button>
+  <button class="btn bw" onclick="cm('mL')">Cancel</button>
+</div></div>
+
+<!-- Site -->
+<div class="mov" id="mS"><div class="mod">
+  <button class="mclose" onclick="cm('mS')">&#10005;</button>
+  <h2 id="mST">Naya Site</h2>
+  <div class="fg"><label>Site Naam *</label><input type="text" id="sN" placeholder="Site naam"></div>
+  <div class="fg"><label>Address</label><input type="text" id="sA" placeholder="Address"></div>
+  <div class="fg"><label>Client Naam</label><input type="text" id="sC" placeholder="Client naam"></div>
+  <div class="fg"><label>Status</label><select id="sST"><option value="active">Active</option><option value="completed">Completed</option></select></div>
+  <div style="background:#eff6ff;border-radius:10px;padding:12px;margin-bottom:12px;">
+    <div style="font-size:12px;font-weight:800;color:var(--p);margin-bottom:7px;">&#128205; Geofencing (Optional)</div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">Site pe jaake capture karo — bahar se check-in block hoga</div>
+    <button class="btn bw" onclick="captureGeo()" style="font-size:13px;padding:8px;margin-bottom:6px;">&#128205; Site Ka Location Capture Karo</button>
+    <div id="geoStatus" style="font-size:12px;color:var(--g);font-weight:700;margin-bottom:6px;"></div>
+    <div class="fg" style="margin:0;"><label>Radius (meters) — Kitni door se block</label><input type="number" id="geoR" value="200" placeholder="200"></div>
+  </div>
+  <input type="hidden" id="sEI"><input type="hidden" id="sLat"><input type="hidden" id="sLng">
+  <button class="btn bp" onclick="saveSite()">Save Karo</button>
+  <button class="btn bw" onclick="cm('mS')">Cancel</button>
+</div></div>
+
+<!-- Check In -->
+<div class="mov" id="mCI"><div class="mod">
+  <button class="mclose" onclick="cm('mCI')">&#10005;</button>
+  <h2>&#9989; Check In Karo</h2>
+  <div class="fg"><label>Site Select Karo *</label><select id="CISt"><option value="">Select karo</option></select></div>
+  <div style="background:#d1fae5;border-radius:9px;padding:10px 12px;font-size:13px;color:#065f46;margin-bottom:13px;font-weight:700;">&#128205; GPS automatic capture hogi — Location ON rakho</div>
+  <button class="btn bg" onclick="doCI()">&#9989; Check In Karo</button>
+  <button class="btn bw" onclick="cm('mCI')">Cancel</button>
+</div></div>
+
+<!-- Check Out -->
+<div class="mov" id="mCO"><div class="mod">
+  <button class="mclose" onclick="cm('mCO')">&#10005;</button>
+  <h2>&#128682; Check Out Karo</h2>
+  <input type="hidden" id="hzPrev">
+  <div class="fg"><label>Aaj Kya Kiya?</label><textarea id="cOD" rows="3" placeholder="Kaam ka details..."></textarea></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <div class="fg"><label>Sqft Kaam</label><input type="number" id="cOS" placeholder="0"></div>
+    <div class="fg"><label>Rft Kaam</label><input type="number" id="cOR" placeholder="0"></div>
+  </div>
+  <div id="coMF" style="display:none;"><div class="fg"><label>Saath Kitne Labour the</label><input type="number" id="cOLC" placeholder="Count"></div></div>
+  <div id="coLF" style="display:none;"><div class="fg"><label>Kaun Se Mession Ke Saath</label><select id="cOMa"><option value="">Select Mession</option></select></div></div>
+  <input type="hidden" id="cOHz" value="0.5">
+  <input type="hidden" id="cOAI">
+  <button class="btn br" onclick="doCO()">&#128682; Check Out Karo</button>
+  <button class="btn bw" onclick="cm('mCO')">Cancel</button>
+</div></div>
+
+<!-- Advance -->
+<div class="mov" id="mAV"><div class="mod">
+  <button class="mclose" onclick="cm('mAV')">&#10005;</button>
+  <h2>&#127974; Advance Entry</h2>
+  <div class="fg"><label>Labour *</label><select id="AVL2"><option value="">Select karo</option></select></div>
+  <div class="fg"><label>Type *</label><select id="AVT"><option value="give">Advance Dena</option><option value="deduct">Advance Katna</option></select></div>
+  <div class="fg"><label>Amount &#8377; *</label><input type="number" id="AVA" placeholder="Amount"></div>
+  <div class="fg"><label>Date</label><input type="text" id="AVD" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+  <div class="fg"><label>Note</label><input type="text" id="AVN" placeholder="Optional"></div>
+  <button class="btn bp" onclick="saveADV()">Save Karo</button>
+  <button class="btn bw" onclick="cm('mAV')">Cancel</button>
+</div></div>
+
+<!-- Expense -->
+<div class="mov" id="mEX"><div class="mod">
+  <button class="mclose" onclick="cm('mEX')">&#10005;</button>
+  <h2>&#129534; Kharcha</h2>
+  <div class="fg"><label>Site *</label><select id="EXS"><option value="">Select karo</option></select></div>
+  <div class="fg"><label>Item / Material *</label><input type="text" id="EXI" placeholder="Kya kharida?"></div>
+  <div class="fg"><label>Amount &#8377; *</label><input type="number" id="EXA" placeholder="Amount"></div>
+  <div class="fg"><label>Date</label><input type="text" id="EXD" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+  <div class="fg"><label>Note</label><input type="text" id="EXN" placeholder="Optional"></div>
+  <button class="btn bp" onclick="saveEXP()">Save Karo</button>
+  <button class="btn bw" onclick="cm('mEX')">Cancel</button>
+</div></div>
+
+<!-- Machine Add -->
+<div class="mov" id="mMC"><div class="mod">
+  <button class="mclose" onclick="cm('mMC')">&#10005;</button>
+  <h2>&#9881;&#65039; Machine Entry</h2>
+  <div class="fg"><label>Machine Type</label>
+    <select id="MCT">
+      <option value="cutting">Marble Cutting Machine</option>
+      <option value="grinder">Marble Grinder Machine</option>
+      <option value="hand_polish">Hand Polish Machine</option>
+      <option value="suree">Suree Polish Machine</option>
+      <option value="china">China Polish Machine</option>
+      <option value="ingrooving">In-Grooving Machine</option>
+    </select>
+  </div>
+  <div class="fg"><label>Location</label><select id="MCS"><option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option></select></div>
+  <div class="fg"><label>Quantity</label><input type="number" id="MCQ" value="1" min="1"></div>
+  <div class="fg"><label>Note</label><input type="text" id="MCN" placeholder="Optional"></div>
+  <button class="btn bp" onclick="saveMC()">Save Karo</button>
+  <button class="btn bw" onclick="cm('mMC')">Cancel</button>
+</div></div>
+
+<!-- Machine Transfer -->
+<div class="mov" id="mTR"><div class="mod">
+  <button class="mclose" onclick="cm('mTR')">&#10005;</button>
+  <h2>&#9881;&#65039; Machine Transfer</h2>
+  <div id="TRI" style="background:#dbeafe;border-radius:9px;padding:12px;margin-bottom:13px;font-size:14px;font-weight:700;"></div>
+  <div class="fg"><label>Naya Location *</label>
+    <select id="TRS"><option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option></select>
+  </div>
+  <div class="fg"><label>Kitni Quantity Transfer Karni Hai? *</label>
+    <input type="number" id="TRQty" min="1" value="1" placeholder="Qty">
+  </div>
+  <div id="TRQtyInfo" style="background:#fef3c7;border-radius:8px;padding:8px 11px;font-size:12px;color:#92400e;font-weight:700;margin-bottom:11px;display:none;"></div>
+  <div class="fg"><label>Kisne Shift Kiya?</label><select id="TRLab"><option value="">Select karo (optional)</option></select></div>
+  <div class="fg"><label>Note</label><input type="text" id="TRNote" placeholder="Transfer reason..."></div>
+  <input type="hidden" id="TRID"><input type="hidden" id="TRType"><input type="hidden" id="TRFrom"><input type="hidden" id="TRMaxQty">
+  <button class="btn bp" onclick="saveTR()">&#9989; Transfer Karo</button>
+  <button class="btn bw" onclick="cm('mTR')">Cancel</button>
+</div></div>
+
+<!-- Payment -->
+<div class="mov" id="mPY"><div class="mod">
+  <button class="mclose" onclick="cm('mPY')">&#10005;</button>
+  <h2>&#128176; Payment Karo</h2>
+  <div id="PYI" style="background:#d1fae5;border-radius:9px;padding:12px;margin-bottom:13px;"></div>
+  <div class="fg"><label>Amount &#8377; *</label><input type="number" id="PYA" placeholder="Amount"></div>
+  <div class="fg"><label>Date</label><input type="text" id="PYD" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>
+  <div class="fg"><label>Note</label><input type="text" id="PYN" placeholder="Optional"></div>
+  <input type="hidden" id="PYLID"><input type="hidden" id="PYLNM">
+  <button class="btn bg" onclick="savePAY()">&#128176; Payment Karo</button>
+  <button class="btn bw" onclick="cm('mPY')">Cancel</button>
+</div></div>
+
+<!-- Delete Confirm -->
+<div class="mov" id="mDL"><div class="mod">
+  <button class="mclose" onclick="cm('mDL')">&#10005;</button>
+  <h2 style="color:var(--r);">&#9888;&#65039; Delete?</h2>
+  <p id="DLM" style="margin-bottom:13px;line-height:1.6;color:var(--txt);font-size:14px;"></p>
+  <div style="background:var(--r2);border-radius:9px;padding:11px;margin-bottom:13px;font-size:13px;color:#991b1b;font-weight:700;">&#9888;&#65039; Cloud se bhi permanently delete hoga!</div>
+  <button class="btn br" onclick="doDEL()">Haan, Delete Karo</button>
+  <button class="btn bw" onclick="cm('mDL')">Nahi, Raho</button>
+</div></div>
+
+<!-- Backup Password Set -->
+<div class="mov" id="mBkpSet"><div class="mod">
+  <button class="mclose" onclick="cm('mBkpSet')">&#10005;</button>
+  <h2>&#128273; Backup Password Set Karo</h2>
+  <div style="background:var(--o2);border-radius:9px;padding:11px;margin-bottom:13px;font-size:13px;color:#92400e;font-weight:700;">&#9888;&#65039; Yeh password bhool gaye toh backup access nahi hoga!</div>
+  <div class="fg"><label>Naya Password *</label><input type="password" id="bkpP1" placeholder="Backup password"></div>
+  <div class="fg"><label>Confirm Password *</label><input type="password" id="bkpP2" placeholder="Dobara likho"></div>
+  <button class="btn bp" onclick="saveBkpPwd()">Password Set Karo</button>
+  <button class="btn bw" onclick="cm('mBkpSet')">Cancel</button>
+</div></div>
+
+<!-- ===== MAIN JAVASCRIPT ===== -->
+<script>
+// ===== FIREBASE INIT =====
+var FC={apiKey:"AIzaSyC5GCghFWV0b-2EKsuUt68A6a_av26Sa3k",authDomain:"labour-pro-113f0.firebaseapp.com",projectId:"labour-pro-113f0",storageBucket:"labour-pro-113f0.firebasestorage.app",messagingSenderId:"1015161009064",appId:"1:1015161009064:web:62677d42a847a2579de39d"};
+firebase.initializeApp(FC);
+var db=firebase.firestore();
+
+// Offline persistence - IndexedDB based, fast
+db.enablePersistence({synchronizeTabs:true}).catch(function(){});
+
+// ===== GLOBALS =====
+var CU=null,SH=[],DT=null,NUS=null;
+var bItems=[],advItems=[];
+var SETS={};
+
+// ===== APP_DATA: Single source of truth — loaded ONCE on login =====
+var D={
+  labs:[],sites:[],att:[],pay:[],adv:[],exp:[],mach:[],machTr:[],
+  ready:false
+};
+
+// Load ALL data in ONE shot — 8 parallel Firebase calls
+async function loadAll(){
+  sA('Data load ho raha hai...','info');
+  try{
+    var res=await Promise.all([
+      db.collection('users').orderBy('name').get(),
+      db.collection('sites').orderBy('name').get(),
+      db.collection('attendance').get(),
+      db.collection('payments').get(),
+      db.collection('advances').get(),
+      db.collection('expenses').orderBy('date','desc').get(),
+      db.collection('machines').get(),
+      db.collection('machineTransfers').orderBy('date','desc').limit(100).get()
+    ]);
+    D.labs=res[0].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.sites=res[1].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.att=res[2].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.pay=res[3].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.adv=res[4].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.exp=res[5].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.mach=res[6].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.machTr=res[7].docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    D.ready=true;
+    // Fill all dropdowns at once
+    fillSels(D.sites);
+    sA('','ok');
+  }catch(e){sA('Load error: '+e.message,'err');}
+}
+
+// Refresh specific collection after a write
+async function rfr(col){
+  try{
+    var sn;
+    if(col==='users'){sn=await db.collection('users').orderBy('name').get();D.labs=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='sites'){sn=await db.collection('sites').orderBy('name').get();D.sites=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});fillSels(D.sites);}
+    else if(col==='attendance'){sn=await db.collection('attendance').get();D.att=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='payments'){sn=await db.collection('payments').get();D.pay=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='advances'){sn=await db.collection('advances').get();D.adv=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='expenses'){sn=await db.collection('expenses').orderBy('date','desc').get();D.exp=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='machines'){sn=await db.collection('machines').get();D.mach=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+    else if(col==='machineTransfers'){sn=await db.collection('machineTransfers').orderBy('date','desc').limit(100).get();D.machTr=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+  }catch(e){console.error('rfr error:',col,e);}
+}
+
+// Helper: get from D (always instant — no Firebase!)
+function getLabs(){return Promise.resolve(D.labs);}
+function getSites(){return Promise.resolve(D.sites);}
+function clrLabCache(){return rfr('users');}
+function clrSiteCache(){return rfr('sites');}
+
+// In-memory calc helpers
+var MN={cutting:'Marble Cutting',grinder:'Marble Grinder',hand_polish:'Hand Polish',suree:'Suree Polish',china:'China Polish',ingrooving:'In-Grooving'};
+function wkStart(){var d=new Date(),day=d.getDay(),diff=d.getDate()-(day===0?6:day-1);return new Date(new Date().setDate(diff)).toISOString().split('T')[0];}
+function moStart(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).toISOString().split('T')[0];}
+function gpsDist(la1,ln1,la2,ln2){var R=6371000,a=Math.sin((la2-la1)*Math.PI/360)*Math.sin((la2-la1)*Math.PI/360)+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin((ln2-ln1)*Math.PI/360)*Math.sin((ln2-ln1)*Math.PI/360);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function calcLabDue(labId,rate){
+  var r=rate||0;
+  var hz=0;D.att.filter(function(a){return a.labourId===labId;}).forEach(function(a){hz+=parseFloat(a.hazri||0);});
+  var pd=0;D.pay.filter(function(p){return p.labourId===labId;}).forEach(function(p){pd+=parseFloat(p.amount||0);});
+  var av=0;D.adv.filter(function(a){return a.labourId===labId;}).forEach(function(a){if(a.type==='give')av+=parseFloat(a.amount||0);else av-=parseFloat(a.amount||0);});
+  return{hz:hz,earned:hz*r,paid:pd,adv:av,due:(hz*r)-pd};
+}
+function calcLabPeriod(labId,rate,fromDate){
+  var r=rate||0;
+  var hz=0;D.att.filter(function(a){return a.labourId===labId&&a.date>=fromDate;}).forEach(function(a){hz+=parseFloat(a.hazri||0);});
+  var pd=0;D.pay.filter(function(p){return p.labourId===labId&&p.date>=fromDate;}).forEach(function(p){pd+=parseFloat(p.amount||0);});
+  return{hz:hz,earned:hz*r,paid:pd,due:(hz*r)-pd};
+}
+
+// Old GD compat (used in some places)
+var GD={att:[],pay:[],adv:[],loaded:false,loadTime:0,TTL2:3*60*1000};
+async function loadAllData(){GD.att=D.att;GD.pay=D.pay;GD.adv=D.adv;GD.loaded=true;}
+function calcDue(labId,rate){return calcLabDue(labId,rate);}
+function calcPeriodDue(labId,rate,from){return calcLabPeriod(labId,rate,from);}
+
+
+
+// ===== UTILS =====
+function sA(msg,t){
+  var e=document.getElementById('AP');
+  if(!msg){e.style.display='none';return;}
+  e.textContent=msg;
+  e.style.background=t==='err'?'#dc2626':t==='ok'?'#059669':'#1d4ed8';
+  e.style.display='block';
+  clearTimeout(window._AT);
+  if(t!=='info')window._AT=setTimeout(function(){e.style.display='none';},3200);
+}
+function ft(ts){if(!ts)return'-';try{var d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}catch(e){return'-';}}
+function fd(ts){if(!ts)return'-';try{var d=ts.toDate?ts.toDate():new Date(ts);var day=('0'+d.getDate()).slice(-2);var mon=('0'+(d.getMonth()+1)).slice(-2);var yy=String(d.getFullYear()).slice(-2);return day+'/'+mon+'/'+yy;}catch(e){return'-';}}
+// ===== DATE SYSTEM — DD/MM/YY everywhere =====
+// toStorage: "14/04/26" or "14/04/2026" → "2026-04-14" (for Firebase)
+function toStorage(s){
+  if(!s)return td();
+  s=s.replace(/[^0-9\/]/g,'');
+  var p=s.split('/');
+  if(p.length!==3)return td();
+  var d=p[0],m=p[1],y=p[2];
+  if(y.length===2)y=(parseInt(y)<50?'20':'19')+y;
+  if(d.length<2)d='0'+d;
+  if(m.length<2)m='0'+m;
+  return y+'-'+m+'-'+d;
+}
+// toDisplay: "2026-04-14" → "14/04/26"
+function toDisplay(s){
+  if(!s)return '';
+  var p=s.split('-');
+  if(p.length!==3)return s;
+  var yy=p[0].slice(-2);
+  return p[2]+'/'+p[1]+'/'+yy;
+}
+// fds: "2026-04-14" → "14/04/26" (for display lists)
+function fds(s){
+  if(!s)return'-';
+  try{var p=s.split('-');if(p.length===3)return p[2]+'/'+p[1]+'/'+String(p[0]).slice(-2);return s;}
+  catch(e){return s;}
+}
+// td: today as YYYY-MM-DD (for Firebase storage)
+function td(){return new Date().toISOString().split('T')[0];}
+// tdFmt: today as DD/MM/YY (for input fields)
+function tdFmt(){return toDisplay(td());}
+// dateFmt: auto-format as user types DD/MM/YY
+window.dateFmt=function(el){
+  var v=el.value.replace(/[^0-9]/g,'');
+  if(v.length>6)v=v.slice(0,6);
+  var out='';
+  if(v.length>4)out=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if(v.length>2)out=v.slice(0,2)+'/'+v.slice(2);
+  else out=v;
+  el.value=out;
+};
+// setDateVal: set date input to today's DD/MM/YY
+function setDateVal(id){
+  var el=document.getElementById(id);
+  if(el)el.value=tdFmt();
+}
+// getDateVal: read DD/MM/YY input → YYYY-MM-DD for Firebase
+function getDateVal(id){
+  var el=document.getElementById(id);
+  if(!el)return td();
+  return toStorage(el.value)||td();
+}
+function fm(n){return '\u20b9'+(parseFloat(n)||0).toLocaleString('en-IN');}
+
+// ===== NAV =====
+window._go=function(sid){
+  var c=document.querySelector('.screen.active');
+  if(c){SH.push(c.id);c.classList.remove('active');}
+  var s=document.getElementById(sid);
+  if(s){s.classList.add('active');onLoad(sid);}
+};
+window._back=function(){
+  var c=document.querySelector('.screen.active');if(c)c.classList.remove('active');
+  var p=SH.pop();if(p){var s=document.getElementById(p);if(s)s.classList.add('active');}
+};
+function onLoad(sid){
+  var M={
+    LM:ldLabs,SM:ldSites,AM:ldAttT,
+    PM:ldPayD,AVM:ldAdvs,EM:ldExps,
+    MM:ldMachsInit,RM:iRpts,BM:iBill,
+    AD:ldStats,LD:ldLDash,BKP:ldBkp,
+    SET:ldSET,SAT:ldSAT,SMG:ldMsgs,DW:ldDW
+  };
+  if(M[sid])M[sid]();
+}
+
+// ===== FILL SELECTS =====
+function fillSels(sites){
+  var IDs=['CISt','BS','EXS','MGS','MCS','RST','TRS'];
+  IDs.forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    var def=id==='RST'?'<option value="">Sabhi Sites</option>':id==='MCS'?'<option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option>':id==='TRS'?'<option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option>':'<option value="">Select karo</option>';
+    el.innerHTML=def;
+    sites.forEach(function(s){el.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  });
+}
+
+// ===== LOGIN =====
+window._doLogin=async function(){
+  var pin=window._pin||'';
+  var mob=document.getElementById('LMob').value.trim();
+  var er=document.getElementById('LE');
+  if(!mob||mob.length<10){er.textContent='Mobile sahi nahi hai';return;}
+  if(pin.length!==4){er.textContent='4-digit PIN daalo';return;}
+  er.textContent='Check kar raha hoon...';
+  try{
+    var ad=await db.collection('settings').doc('admin').get();
+    if(ad.exists){
+      var a=ad.data();SETS=a;
+      if(a.mobile===mob&&a.pin===pin){
+        CU={id:'admin',role:'admin',name:'Admin',mobile:mob};
+        loginOK('AD');startN();return;
+      }
+    }else{
+      // First time setup
+      var initData={mobile:mob,pin:pin,company:'Labour-Pro',contact:mob,address:'',
+        perms:{},features:{geo:false,notif:true,gps:true},
+        createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+      await db.collection('settings').doc('admin').set(initData);
+      SETS=initData;
+      CU={id:'admin',role:'admin',name:'Admin',mobile:mob};
+      loginOK('AD');startN();sA('Admin account tayar!','ok');return;
+    }
+    var sn=await db.collection('users').where('mobile','==',mob).where('pin','==',pin).get();
+    if(!sn.empty){
+      var ud=sn.docs[0].data();
+      CU=Object.assign({id:sn.docs[0].id},ud);
+      loginOK(ud.role==='supervisor'?'SD':'LD');return;
+    }
+    er.textContent='Mobile ya PIN galat hai';
+    window._pin='';_upP();
+  }catch(e){er.textContent='Error: '+e.message;}
+};
+
+function loginOK(sid){
+  document.getElementById('LS').style.display='none';
+  SH=[];buildMods();
+  var s=document.getElementById(sid);
+  if(s)s.classList.add('active');
+  // Load ALL data once — then all screens are instant
+  loadAll().then(function(){onLoad(sid);;});
+}
+
+window._logout=function(){
+  if(NUS)NUS();CU=null;SH=[];
+  // Reset data store
+  D={labs:[],sites:[],att:[],pay:[],adv:[],exp:[],mach:[],machTr:[],ready:false};
+  GD={att:[],pay:[],adv:[],loaded:false,loadTime:0,TTL2:3*60*1000};
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('LS').style.display='flex';
+  window._pin='';_upP();
+  document.getElementById('LMob').value='';
+  document.getElementById('LE').textContent='';
+};
+window.logout=window._logout;
+
+// ===== BUILD MODULE GRIDS =====
+function buildMods(){
+  var AM=[
+    {id:'LM',ic:'&#128119;',mt:'Labour'},
+    {id:'SM',ic:'&#127858;',mt:'Sites'},
+    {id:'AM',ic:'&#128197;',mt:'Hazri'},
+    {id:'PM',ic:'&#128176;',mt:'Payment'},
+    {id:'AVM',ic:'&#127974;',mt:'Advance'},
+    {id:'EM',ic:'&#129534;',mt:'Kharcha'},
+    {id:'MM',ic:'\u2699\uFE0F',mt:'Machine'},
+    {id:'RM',ic:'&#128202;',mt:'Reports'},
+    {id:'BM',ic:'&#128196;',mt:'Running Bill'},
+    {id:'BKP',ic:'&#128274;',mt:'Backup'},
+    {id:'SET',ic:'&#128295;',mt:'Settings'}
+  ];
+  var ag=document.getElementById('adminMods');
+  if(ag)ag.innerHTML=AM.map(function(m){return'<div class="mi" onclick="go(\''+m.id+'\')"><div class="ic">'+m.ic+'</div><div class="mt">'+m.mt+'</div></div>';}).join('');
+
+  var sg=document.getElementById('supMods');
+  if(sg&&CU&&CU.role==='supervisor'){
+    var perms=SETS.perms||{};
+    var SM=[
+      {id:'SAT',ic:'&#128197;',mt:'Hazri'},
+      {id:'PM',ic:'&#128176;',mt:'Payment'},
+      {id:'EM',ic:'&#129534;',mt:'Kharcha'},
+      {id:'MM',ic:'\u2699\uFE0F',mt:'Machine'},
+      {id:'SMG',ic:'&#128172;',mt:'Site Message'},
+      {id:'DW',ic:'&#128221;',mt:'Daily Kaam'},
+      {id:'LM',ic:'&#128119;',mt:'Labour Add'},
+      {id:'SM',ic:'&#127858;',mt:'Sites'}
+    ].filter(function(m){return perms['s_'+m.id]!==false;});
+    sg.innerHTML=SM.map(function(m){return'<div class="mi" onclick="go(\''+m.id+'\')"><div class="ic">'+m.ic+'</div><div class="mt">'+m.mt+'</div></div>';}).join('');
+  }
+}
+
+// ===== REALTIME NOTIFICATIONS =====
+function startN(){
+  // Always start notification listener for admin — feature toggle only affects push notifications
+  if(!CU||CU.role!=='admin')return;
+  if(NUS)NUS(); // Unsubscribe existing listener
+  var isFirst=true;
+  NUS=db.collection('attendance').where('date','==',td()).onSnapshot(function(sn){
+    if(isFirst){isFirst=false;return;} // Skip initial load snapshot
+    sn.docChanges().forEach(function(ch){
+      if(ch.type==='added'||ch.type==='modified'){
+        var d=ch.doc.data();
+        var ar=document.getElementById('AN');if(!ar)return;
+        var action=d.checkOutTime?'Check Out \u2705':'Check In \uD83D\uDFE2';
+        var mapL=d.lat?'<a href="https://maps.google.com/?q='+d.lat+','+d.lng+'" target="_blank" style="color:var(--p);font-weight:800;">&#128205; Map</a>':'';
+        var nb=document.createElement('div');nb.className='nb';
+        nb.innerHTML='&#128276; <strong>'+d.labourName+'</strong> \u2014 '+action+' | '+(d.siteName||'-')+' | '+ft(d.checkOutTime||d.checkInTime)+(mapL?' | '+mapL:'');
+        ar.insertBefore(nb,ar.firstChild);
+        if(ar.children.length>5)ar.removeChild(ar.lastChild);
+        sA('&#128276; '+d.labourName+': '+action,'ok');
+        // Browser push notification
+        if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+          try{new Notification('Labour-Pro - '+action,{body:d.labourName+' | '+(d.siteName||'')+' | '+ft(d.checkOutTime||d.checkInTime),icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">&#127959;</text></svg>'});}catch(e){}
+        }
+      }
+    });
+  });
+  // Request notification permission
+  if(typeof Notification!=='undefined'&&Notification.permission==='default'){
+    Notification.requestPermission().then(function(p){if(p==='granted')sA('&#128276; Notifications ON!','ok');});
+  }
+}
+
+// ===== DASHBOARD STATS — instant from D =====
+function ldStats(){
+  document.getElementById('sTM').textContent=D.labs.length;
+  document.getElementById('sTP').textContent=D.att.filter(function(a){return a.date===td();}).length;
+  document.getElementById('sAS').textContent=D.sites.filter(function(s){return s.status==='active';}).length;
+  var mcEl=document.getElementById('sMC');if(mcEl)mcEl.textContent=D.mach.reduce(function(s,m){return s+(m.qty||1);},0);
+  var due=0;
+  D.labs.forEach(function(lab){var d=calcLabDue(lab.id,lab.rate);if(d.due>0)due+=d.due;});
+  document.getElementById('sDue').textContent=fm(due);
+}
+
+// ===== DETAIL POPUP =====
+window.showDet=async function(type){
+  var title='',html='';
+  if(type==='total'){
+    title='&#128119; Sabhi Log';
+    var labs=D.labs;
+    html=labs.length?labs.map(function(l){return'<div class="li"><div><div class="nm">'+l.name+'</div><div class="sb">'+l.role+' \u00B7 '+l.mobile+' \u00B7 \u20b9'+(l.rate||0)+'/hazri</div></div><span class="bad bl">'+l.role+'</span></div>';}).join(''):'<div class="empty"><p>Koi labour nahi</p></div>';
+  }else if(type==='today'){
+    title='&#128197; Aaj Aaye';
+    var sn=await db.collection('attendance').where('date','==',td()).get();
+    html=sn.docs.length?sn.docs.map(function(d){var r=d.data();var mp=r.lat?'<a href="https://maps.google.com/?q='+r.lat+','+r.lng+'" target="_blank" style="color:var(--p);font-weight:800;font-size:11px;">&#128205; Map</a>':'';return'<div class="li"><div><div class="nm">'+r.labourName+' '+mp+'</div><div class="sb">In: '+ft(r.checkInTime)+(r.checkOutTime?' \u00B7 Out: '+ft(r.checkOutTime):'')+' \u00B7 '+(r.siteName||'-')+'</div></div><span class="bad '+(r.checkOutTime?'gr':'yl')+'">'+(r.checkOutTime?'Done':'Kaam pe')+'</span></div>';}).join(''):'<div class="empty"><p>Aaj koi nahi aaya</p></div>';
+  }else if(type==='sites'){
+    title='&#127962; Active Sites';
+    var sites=D.sites;
+    var act=sites.filter(function(s){return s.status==='active';});
+    html=act.length?act.map(function(s){return'<div class="li"><div><div class="nm">'+s.name+'</div><div class="sb">'+(s.address||'-')+' \u00B7 '+(s.client||'-')+'</div></div><span class="bad gr">Active</span></div>';}).join(''):'<div class="empty"><p>Koi active site nahi</p></div>';
+  }else if(type==='due'){
+    title='\u{1F4B0} Payment Overview';
+    var labs=D.labs;
+    var now=new Date();
+    var ws=wkStart(),ms=moStart();
+    var we=new Date().toISOString().split('T')[0];
+    var wsFmt=fds(ws),weFmt=fds(we),msFmt=fds(ms);
+    await loadAllData();
+    // Due = Bana - Diya ONLY (no advance)
+    var rows=labs.map(function(lab){
+      var r=lab.rate||0;
+      var hz=0;GD.att.filter(function(a){return a.labourId===lab.id;}).forEach(function(a){hz+=parseFloat(a.hazri||0);});
+      var pd=0;GD.pay.filter(function(p){return p.labourId===lab.id;}).forEach(function(p){pd+=parseFloat(p.amount||0);});
+      var earned=hz*r;
+      var wHz=0;GD.att.filter(function(a){return a.labourId===lab.id&&a.date>=ws;}).forEach(function(a){wHz+=parseFloat(a.hazri||0);});
+      var wPd=0;GD.pay.filter(function(p){return p.labourId===lab.id&&p.date>=ws;}).forEach(function(p){wPd+=parseFloat(p.amount||0);});
+      var mHz=0;GD.att.filter(function(a){return a.labourId===lab.id&&a.date>=ms;}).forEach(function(a){mHz+=parseFloat(a.hazri||0);});
+      var mPd=0;GD.pay.filter(function(p){return p.labourId===lab.id&&p.date>=ms;}).forEach(function(p){mPd+=parseFloat(p.amount||0);});
+      return{name:lab.name,role:lab.role,hz:hz,earned:earned,paid:pd,due:earned-pd,wHz:wHz,wE:wHz*r,wP:wPd,mHz:mHz,mE:mHz*r,mP:mPd};
+    });
+    var tWE=0,tWP=0,tME=0,tMP=0;
+    rows.forEach(function(r){tWE+=r.wE;tWP+=r.wP;tME+=r.mE;tMP+=r.mP;});
+    rows.sort(function(a,b){return b.due-a.due;});
+    html=
+      '<div style="background:#d1fae5;border-radius:11px;padding:12px;margin-bottom:8px;">'+
+        '<div style="font-size:11px;font-weight:800;color:#065f46;margin-bottom:7px;">&#128197; IS HAFTE ('+wsFmt+' \u2014 '+weFmt+')</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">'+
+          '<div><div style="font-size:16px;font-weight:800;color:#059669;">'+fm(tWE)+'</div><div style="font-size:10px;color:#065f46;">Bana</div></div>'+
+          '<div><div style="font-size:16px;font-weight:800;color:var(--p);">'+fm(tWP)+'</div><div style="font-size:10px;color:#065f46;">Mila</div></div>'+
+          '<div><div style="font-size:16px;font-weight:800;color:var(--r);">'+fm(tWE-tWP)+'</div><div style="font-size:10px;color:#065f46;">Due</div></div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="background:#dbeafe;border-radius:11px;padding:12px;margin-bottom:11px;">'+
+        '<div style="font-size:11px;font-weight:800;color:#1e40af;margin-bottom:7px;">&#128198; IS MAHINE ('+msFmt+' \u2014 '+weFmt+')</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;">'+
+          '<div><div style="font-size:16px;font-weight:800;color:var(--p);">'+fm(tME)+'</div><div style="font-size:10px;color:#1e40af;">Bana</div></div>'+
+          '<div><div style="font-size:16px;font-weight:800;color:#059669;">'+fm(tMP)+'</div><div style="font-size:10px;color:#1e40af;">Mila</div></div>'+
+          '<div><div style="font-size:16px;font-weight:800;color:var(--r);">'+fm(tME-tMP)+'</div><div style="font-size:10px;color:#1e40af;">Due</div></div>'+
+        '</div>'+
+      '</div>'+
+      rows.map(function(row){
+        return'<div class="li"><div><div class="nm">'+row.name+' <span class="bad bl">'+row.role+'</span></div>'+
+          '<div class="sb">Hazri: '+row.hz+' \u00B7 Bana: '+fm(row.earned)+' \u00B7 Mila: '+fm(row.paid)+'</div></div>'+
+          '<span style="font-weight:800;color:'+(row.due>0?'var(--r)':'var(--g)')+'">'+fm(row.due)+'</span></div>';
+      }).join('');
+  }else if(type==='mach'){
+    title='\u2699\uFE0F Machines \u2014 Kahan Kahan Hain';
+    var byLoc={};
+    D.mach.forEach(function(r){var loc=r.siteName||'Godown';if(!byLoc[loc])byLoc[loc]=[];byLoc[loc].push({type:MN[r.type]||r.type,qty:r.qty||1});});
+    if(!Object.keys(byLoc).length){html='<div class="empty"><p>Koi machine nahi</p></div>';}
+    else{html=Object.keys(byLoc).map(function(loc){var tot=byLoc[loc].reduce(function(s,i){return s+i.qty;},0);return'<div class="card" style="margin:4px 0;"><div style="font-weight:800;font-size:14px;color:var(--p);margin-bottom:7px;">&#128205; '+loc+' <span class="bad bl">'+tot+' total</span></div>'+byLoc[loc].map(function(i){return'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--brd);font-size:13px;"><span>'+i.type+'</span><span style="font-weight:800;">Qty: '+i.qty+'</span></div>';}).join('')+'</div>';}).join('');}
+  }
+  document.getElementById('detT').textContent=title;
+  document.getElementById('detB').innerHTML=html;
+  om('mDET');
+};
+
+// ===== LABOUR CRUD =====
+function ldLabs(){
+  window._lPage=0;
+  rnLabs(D.labs);
+}
+function rnLabs(ls){
+  var c=document.getElementById('LLst'),pg=document.getElementById('LPage');
+  if(!ls.length){c.innerHTML='<div class="empty"><div class="ei">&#128119;</div><p>Koi labour nahi</p></div>';pg.innerHTML='';return;}
+  var page=window._lPage||0,sz=30,start=page*sz,end=Math.min(start+sz,ls.length);
+  c.innerHTML=ls.slice(start,end).map(function(l){
+    return'<div class="li"><div><div class="nm">'+l.name+' <span class="bad '+(l.role==='mason'?'bl':l.role==='supervisor'?'vi':l.role==='polisher'?'yl':'gr')+'">'+l.role+'</span></div><div class="sb">'+l.mobile+' \u00B7 \u20b9'+(l.rate||0)+'/hazri</div></div><div style="display:flex;gap:5px;"><button class="btn bw bsm" onclick="eLab(\''+l.id+'\')">Edit</button><button class="btn br bsm" onclick="askDL(\''+l.id+'\',\''+l.name.replace(/'/g,"\\'")+'\ \',\'lab\')">Del</button></div></div>';
+  }).join('');
+  if(ls.length>sz){
+    var p='';
+    if(page>0)p+='<button class="btn bw bsm" onclick="lPage(-1)">\u2190 Pehle</button>';
+    p+='<span style="padding:7px;font-size:12px;color:var(--sub);">'+(start+1)+'-'+end+' / '+ls.length+'</span>';
+    if(end<ls.length)p+='<button class="btn bp bsm" onclick="lPage(1)">Aage \u2192</button>';
+    pg.innerHTML=p;
+  }else pg.innerHTML='';
+}
+window.lPage=function(d){window._lPage=(window._lPage||0)+d;var labs=D.labs;var q=document.getElementById('LSR').value.toLowerCase();rnLabs(q?D.labs.filter(function(l){return l.name.toLowerCase().includes(q)||l.mobile.includes(q);}):D.labs);};
+window.fLab=function(){window._lPage=0;var q=document.getElementById('LSR').value.toLowerCase();rnLabs((D.labs).filter(function(l){return l.name.toLowerCase().includes(q)||l.mobile.includes(q);}));};
+window.oAL=function(){document.getElementById('mLT').textContent='Naya Labour Add Karo';['lN','lM','lP','lR'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('lRo').value='labour';document.getElementById('lEI').value='';om('mL');};
+window.eLab=function(id){
+  var labs=D.labs;var l=labs.find(function(x){return x.id===id;});if(!l)return;
+  document.getElementById('mLT').textContent='Labour Edit';
+  document.getElementById('lN').value=l.name;document.getElementById('lM').value=l.mobile;
+  document.getElementById('lP').value=l.pin||'';document.getElementById('lR').value=l.rate||'';
+  document.getElementById('lRo').value=l.role||'labour';document.getElementById('lEI').value=id;
+  om('mL');
+};
+window.saveLab=async function(){
+  var nm=document.getElementById('lN').value.trim(),mob=document.getElementById('lM').value.trim();
+  var p=document.getElementById('lP').value.trim(),rate=parseFloat(document.getElementById('lR').value)||0;
+  var role=document.getElementById('lRo').value,eid=document.getElementById('lEI').value;
+  if(!nm||!mob||!p){sA('Naam, mobile aur PIN zaroori','err');return;}
+  if(mob.length!==10){sA('Mobile 10 digit hona chahiye','err');return;}
+  if(p.length!==4){sA('PIN 4 digit hona chahiye','err');return;}
+  try{
+    var data={name:nm,mobile:mob,pin:p,rate:rate,role:role,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(eid)await db.collection('users').doc(eid).update(data);
+    else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('users').add(data);}
+    cm('mL');sA('Saved! \u2705','ok');rfr('users').then(function(){rnLabs(D.labs);ldStats();});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== SITES CRUD =====
+function ldSites(){
+  rnSites(D.sites);fillSels(D.sites);
+}
+function rnSites(ss){
+  var c=document.getElementById('SLst');
+  if(!ss.length){c.innerHTML='<div class="empty"><div class="ei">&#127962;</div><p>Koi site nahi</p></div>';return;}
+  c.innerHTML=ss.map(function(s){
+    var geo=s.lat?'<span class="bad gr" style="font-size:10px;">&#128205; Geo ON</span>':'';
+    return'<div class="li" style="flex-direction:column;align-items:flex-start;gap:5px;"><div style="display:flex;justify-content:space-between;align-items:center;width:100%;"><div><div class="nm">'+s.name+' '+geo+'</div><div class="sb">'+(s.address||'-')+' \u00B7 '+(s.client||'-')+'</div></div><span class="bad '+(s.status==='active'?'gr':'yl')+'">'+(s.status==='active'?'Active':'Done')+'</span></div><div style="display:flex;gap:5px;"><button class="btn bw bsm" onclick="eSite(\''+s.id+'\')">Edit</button><button class="btn br bsm" onclick="askDL(\''+s.id+'\',\''+s.name.replace(/'/g,"\\'")+'\ \',\'site\')">Del</button></div></div>';
+  }).join('');
+}
+window.oAS=function(){
+  document.getElementById('mST').textContent='Naya Site Add Karo';
+  ['sN','sA','sC'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('sST').value='active';document.getElementById('sEI').value='';
+  document.getElementById('sLat').value='';document.getElementById('sLng').value='';
+  document.getElementById('geoStatus').textContent='';
+  om('mS');
+};
+window.eSite=function(id){
+  var sites=D.sites;var s=sites.find(function(x){return x.id===id;});if(!s)return;
+  document.getElementById('mST').textContent='Site Edit';
+  document.getElementById('sN').value=s.name;document.getElementById('sA').value=s.address||'';
+  document.getElementById('sC').value=s.client||'';document.getElementById('sST').value=s.status||'active';
+  document.getElementById('sEI').value=id;document.getElementById('sLat').value=s.lat||'';
+  document.getElementById('sLng').value=s.lng||'';document.getElementById('geoR').value=s.geoRadius||200;
+  document.getElementById('geoStatus').textContent=s.lat?'\u2705 Set: '+s.lat.toFixed(5)+', '+s.lng.toFixed(5):'';
+  om('mS');
+};
+window.captureGeo=async function(){
+  sA('&#128205; GPS le raha hoon...','info');
+  try{
+    var pos=await new Promise(function(res,rej){navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true});});
+    document.getElementById('sLat').value=pos.coords.latitude;
+    document.getElementById('sLng').value=pos.coords.longitude;
+    document.getElementById('geoStatus').textContent='\u2705 Captured: '+pos.coords.latitude.toFixed(5)+', '+pos.coords.longitude.toFixed(5);
+    sA('\u2705 Location capture ho gayi!','ok');
+  }catch(e){sA('GPS nahi mila \u2014 location ON karo','err');}
+};
+window.saveSite=async function(){
+  var nm=document.getElementById('sN').value.trim();if(!nm){sA('Naam zaroori','err');return;}
+  var eid=document.getElementById('sEI').value;
+  var data={name:nm,address:document.getElementById('sA').value.trim(),client:document.getElementById('sC').value.trim(),status:document.getElementById('sST').value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  var lat=document.getElementById('sLat').value,lng=document.getElementById('sLng').value;
+  if(lat&&lng){data.lat=parseFloat(lat);data.lng=parseFloat(lng);data.geoRadius=parseInt(document.getElementById('geoR').value)||200;}
+  try{
+    if(eid)await db.collection('sites').doc(eid).update(data);
+    else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('sites').add(data);}
+    cm('mS');sA('\u2705 Site saved!','ok');rfr('sites').then(function(){rnSites(D.sites);fillSels(D.sites);});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== DELETE =====
+var _delDT=null;
+window.askDL=function(id,nm,type){
+  document.getElementById('DLM').innerHTML='<strong>'+nm+'</strong> ko permanently delete karna chahte ho?'+(type==='lab'?'<br><br>\u26A0\uFE0F Hazri, payment, advance sab delete honge.':'');
+  _delDT={type:type,id:id};om('mDL');
+};
+window.doDEL=async function(){
+  if(!_delDT)return;
+  var type=_delDT.type,id=_delDT.id;
+  sA('Delete ho raha hai...','info');
+  try{
+    if(type==='lab'){
+      await db.collection('users').doc(id).delete();
+      // Batch delete related
+      var cols=['attendance','payments','advances'];
+      for(var i=0;i<cols.length;i++){
+        var sn=await db.collection(cols[i]).where('labourId','==',id).get();
+        if(sn.docs.length){var batch=db.batch();sn.docs.forEach(function(d){batch.delete(d.ref);});await batch.commit();}
+      }
+      sA('\u2705 Delete ho gaya!','ok');clrLabCache();ldLabs();
+    }else if(type==='site'){
+      await db.collection('sites').doc(id).delete();
+      sA('\u2705 Site delete!','ok');clrSiteCache();ldSites();
+    }else if(type==='mach'){
+      await db.collection('machines').doc(id).delete();
+      sA('\u2705 Machine delete!','ok');ldMachsInit();ldStats();
+    }
+    cm('mDL');_delDT=null;
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== LABOUR DASHBOARD =====
+function ldLDash(){
+  var u=CU;if(!u)return;
+  document.getElementById('LDN').textContent=u.name;
+  document.getElementById('LDR').textContent=u.role+' \u00B7 \u20b9'+(u.rate||0)+'/hazri';
+  document.getElementById('LDT').textContent=u.role==='mason'?'\uD83E\uDDF1 Mession':u.role==='polisher'?'\u2728 Polisher':u.role==='supervisor'?'\uD83D\uDC68\u200D\uD83D\uDCBC Supervisor':'\uD83D\uDC77 Labour';
+  chkCI();
+  var hz=0;D.att.filter(function(a){return a.labourId===u.id;}).forEach(function(a){hz+=parseFloat(a.hazri||0);});
+  document.getElementById('LHz').textContent=hz;
+  document.getElementById('LEa').textContent=fm(hz*(u.rate||0));
+  var pd=0;D.pay.filter(function(p){return p.labourId===u.id;}).forEach(function(p){pd+=parseFloat(p.amount||0);});
+  document.getElementById('LPd').textContent=fm(pd);
+  var av=0,avl=[];
+  D.adv.filter(function(a){return a.labourId===u.id;}).forEach(function(a){avl.push(a);if(a.type==='give')av+=parseFloat(a.amount||0);else av-=parseFloat(a.amount||0);});
+  document.getElementById('LAv').textContent=fm(av);
+  avl.sort(function(a,b){return b.date>a.date?1:-1;});
+  document.getElementById('LAL').innerHTML=avl.slice(0,10).map(function(a){return'<div class="li"><div><div class="nm">'+(a.type==='give'?'\u2705 Advance Liya':'\u274C Advance Kata')+'</div><div class="sb">'+fds(a.date)+(a.note?' \u00B7 '+a.note:'')+'</div></div><span style="font-weight:800;color:'+(a.type==='give'?'var(--g)':'var(--r)')+'">'+(a.type==='give'?'+':'-')+fm(a.amount)+'</span></div>';}).join('')||'<div class="empty"><div class="ei">&#128176;</div><p>Koi advance nahi</p></div>';
+}
+
+async function chkCI(){
+  var u=CU;
+  var sn=await db.collection('attendance').where('labourId','==',u.id).where('date','==',td()).get();
+  var sta=document.getElementById('CIS'),act=document.getElementById('CIA');
+  if(sn.empty){
+    sta.innerHTML='<span style="color:var(--sub);">Aaj check in nahi kiya</span>';
+    act.innerHTML='<button class="btn bg" onclick="openCI()">\u2705 Check In Karo</button>';
+  }else{
+    var att=sn.docs[0].data(),aid=sn.docs[0].id;
+    var mapL=att.lat?'<a href="https://maps.google.com/?q='+att.lat+','+att.lng+'" target="_blank" style="color:var(--p);font-weight:800;font-size:12px;">&#128205; Google Maps pe Dekho</a>':'';
+    if(!att.checkOutTime){
+      sta.innerHTML='<div style="color:var(--g);font-weight:800;">\u2705 Checked In</div><div style="font-size:13px;color:var(--sub);margin-top:3px;">'+ft(att.checkInTime)+' \u00B7 '+(att.siteName||'-')+'</div><div style="margin-top:5px;">'+mapL+'</div>';
+      var btn=document.createElement('button');btn.className='btn br';btn.textContent='&#128682; Check Out Karo';btn.setAttribute('onclick','openCO("'+aid+'")');
+      var actEl=document.getElementById('CIA');if(actEl){actEl.innerHTML='';actEl.appendChild(btn);}
+    }else{
+      sta.innerHTML='<div style="color:var(--p);font-weight:800;">\u2705 Kaam Khatam</div><div style="font-size:13px;color:var(--sub);margin-top:3px;">In: '+ft(att.checkInTime)+' \u00B7 Out: '+ft(att.checkOutTime)+'</div><div style="font-size:13px;color:var(--sub);">Hazri: '+att.hazri+' \u00B7 '+(att.siteName||'-')+'</div><div style="margin-top:4px;">'+mapL+'</div>';
+      act.innerHTML='';
+    }
+  }
+}
+
+// ===== CHECK IN =====
+window.openCI=function(){
+  var sites=D.sites;
+  var sel=document.getElementById('CISt');sel.innerHTML='<option value="">Select karo</option>';
+  sites.filter(function(s){return s.status==='active';}).forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  om('mCI');
+};
+window.doCI=async function(){
+  var sid=document.getElementById('CISt').value;if(!sid){sA('Site select karo','err');return;}
+  var sites=D.sites;var site=sites.find(function(s){return s.id===sid;});
+  sA('&#128205; GPS le raha hoon...','info');
+  var lat=null,lng=null,loc='GPS unavailable';
+  try{
+    var pos=await new Promise(function(res,rej){navigator.geolocation.getCurrentPosition(res,rej,{timeout:10000,enableHighAccuracy:true});});
+    lat=pos.coords.latitude;lng=pos.coords.longitude;
+    loc=lat.toFixed(6)+','+lng.toFixed(6)+' (\u00B1'+Math.round(pos.coords.accuracy)+'m)';
+    // Geofencing
+    if(site&&site.lat&&site.lng&&SETS.features&&SETS.features.geo){
+      var dist=gpsDist(lat,lng,site.lat,site.lng);
+      if(dist>(site.geoRadius||200)){sA('\u274C Aap site se '+Math.round(dist)+'m door hain! Check in block hai.','err');return;}
+    }
+  }catch(e){loc='GPS off tha';}
+  try{
+    var data={labourId:CU.id,labourName:CU.name,labourRole:CU.role,siteId:sid,siteName:site?site.name:'-',date:td(),checkInTime:firebase.firestore.FieldValue.serverTimestamp(),location:loc,hazri:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(lat){data.lat=lat;data.lng=lng;}
+    await db.collection('attendance').add(data);
+    cm('mCI');sA('\u2705 Check In ho gaya!','ok');rfr('attendance').then(function(){chkCI();ldStats();});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== CHECK OUT (AUTO HAZRI) =====
+window.openCO=async function(aid){
+  document.getElementById('cOAI').value=aid;
+  var now=new Date(),h=now.getHours(),m=now.getMinutes(),tm=h*60+m;
+  var hz;
+  if(tm<14*60)hz=0.5;
+  else if(tm<16*60)hz=1;
+  else if(tm<18*60+45)hz=1.5;
+  else hz=2;
+  document.getElementById('cOHz').value=hz;
+  var labels={0.5:'\u00BD Half Hazri',1:'1 Full Hazri',1.5:'1.5x Hazri',2:'2x Double Hazri'};
+  var pr=document.getElementById('hzPrev');if(pr)pr.textContent=labels[hz]||hz+'x';
+  ['cOD'].forEach(function(id){document.getElementById(id).value='';});
+  ['cOS','cOR','cOLC'].forEach(function(id){document.getElementById(id).value='';});
+  if(CU.role==='mason'){document.getElementById('coMF').style.display='block';document.getElementById('coLF').style.display='none';}
+  else if(CU.role==='labour'||CU.role==='polisher'){
+    document.getElementById('coLF').style.display='block';document.getElementById('coMF').style.display='none';
+    var ms2=document.getElementById('cOMa');ms2.innerHTML='<option value="">Select Mession</option>';
+    var labs=D.labs;
+    labs.filter(function(l){return l.role==='mason';}).forEach(function(l){ms2.innerHTML+='<option value="'+l.name+'">'+l.name+'</option>';});
+  }else{document.getElementById('coMF').style.display='none';document.getElementById('coLF').style.display='none';}
+  om('mCO');
+};
+window.doCO=async function(){
+  var aid=document.getElementById('cOAI').value;
+  var hz=parseFloat(document.getElementById('cOHz').value)||0.5;
+  try{
+    await db.collection('attendance').doc(aid).update({
+      checkOutTime:firebase.firestore.FieldValue.serverTimestamp(),
+      workDesc:document.getElementById('cOD').value.trim(),
+      sqft:parseFloat(document.getElementById('cOS').value)||0,
+      rft:parseFloat(document.getElementById('cOR').value)||0,
+      hazri:hz,
+      labourCount:parseInt(document.getElementById('cOLC').value)||0,
+      masonName:document.getElementById('cOMa')?document.getElementById('cOMa').value:'',
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    cm('mCO');sA('&#128682; Check Out! Hazri: '+hz,'ok');chkCI();ldLDash();
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== HAZRI =====
+// ===== HAZRI — instant from D =====
+window.aTab=function(t,el){
+  document.querySelectorAll('#AM .tab').forEach(function(x){x.classList.remove('on');});el.classList.add('on');
+  ['aT','aH','aM'].forEach(function(id){document.getElementById(id).style.display='none';});
+  if(t==='T'){document.getElementById('aT').style.display='block';ldAttT();}
+  else if(t==='H'){document.getElementById('aH').style.display='block';ldAttH();}
+  else{document.getElementById('aM').style.display='block';showManA();}
+};
+window.pTab=function(t,el){
+  document.querySelectorAll('#PM .tab').forEach(function(x){x.classList.remove('on');});el.classList.add('on');
+  ['pD','pW','pMN','pH','pF'].forEach(function(id){document.getElementById(id).style.display='none';});
+  if(t==='D'){document.getElementById('pD').style.display='block';ldPayD();}
+  else if(t==='W'){document.getElementById('pW').style.display='block';ldPayW();}
+  else if(t==='MN'){document.getElementById('pMN').style.display='block';ldPayMN();}
+  else if(t==='H'){document.getElementById('pH').style.display='block';ldPayH();}
+  else{document.getElementById('pF').style.display='block';showPF();}
+};
+function ldAttT(){
+  var c=document.getElementById('aT');
+  var today=D.att.filter(function(a){return a.date===td();});
+  c.innerHTML=today.length?today.map(function(r){
+    var mp=r.lat?'<a href="https://maps.google.com/?q='+r.lat+','+r.lng+'" target="_blank" style="color:var(--p);font-size:11px;font-weight:700;">&#128205; Map</a>':'';
+    return'<div class="li"><div><div class="nm">'+r.labourName+' <span class="bad '+(r.labourRole==='mason'?'bl':r.labourRole==='polisher'?'yl':'gr')+'">'+r.labourRole+'</span> '+mp+'</div><div class="sb">In: '+ft(r.checkInTime)+(r.checkOutTime?' \u00B7 Out: '+ft(r.checkOutTime):'')+' \u00B7 '+(r.siteName||'-')+(r.hazri?' \u00B7 '+r.hazri+'x':'')+'</div></div><span class="bad '+(r.checkOutTime?'gr':'yl')+'">'+(r.checkOutTime?'Done':'Kaam pe')+'</span></div>';
+  }).join(''):'<div class="empty"><div class="ei">&#128197;</div><p>Aaj koi nahi aaya</p></div>';
+}
+function ldAttH(){
+  var c=document.getElementById('aH');
+  var sorted=D.att.slice().sort(function(a,b){return b.date>a.date?1:-1;}).slice(0,100);
+  c.innerHTML=sorted.length?sorted.map(function(r){return'<div class="li"><div><div class="nm">'+r.labourName+' <span style="font-size:11px;color:var(--sub);">'+fds(r.date)+'</span></div><div class="sb">'+(r.siteName||'-')+' \u00B7 Hazri: '+(r.hazri||0)+(r.sqft?' \u00B7 '+r.sqft+' sqft':'')+'</div></div><span class="bad bl">'+(r.hazri||0)+'x</span></div>';}).join(''):'<div class="empty"><p>Koi record nahi</p></div>';
+}
+async function showManA(){
+  var labs=D.labs,sites=D.sites;
+  var c=document.getElementById('aM');
+  var lo=labs.map(function(l){return'<option value="'+l.id+'">'+l.name+' ('+l.role+')</option>';}).join('');
+  var so=sites.map(function(s){return'<option value="'+s.id+'">'+s.name+'</option>';}).join('');
+  c.innerHTML='<div class="card"><div style="font-weight:800;font-size:14px;margin-bottom:11px;">Manual Hazri</div>'+
+    '<div class="fg"><label>Labour *</label><select id="mML"><option value="">Select karo</option>'+lo+'</select></div>'+
+    '<div class="fg"><label>Site *</label><select id="mMS"><option value="">Select karo</option>'+so+'</select></div>'+
+    '<div class="fg"><label>Date (DD/MM/YY)</label><input type="text" id="mMD" value="'+tdFmt()+'" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this)" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div>'+
+    '<div style="font-weight:700;font-size:13px;margin-bottom:8px;">Hazri Type</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">'+
+    [['0.5','Half'],['1','Full'],['1.5','1.5x'],['2','Double']].map(function(v,i){return'<div onclick="selMH(this,\''+v[0]+'\')" style="border:2px solid '+(i===0?'var(--p)':'var(--brd)')+';border-radius:8px;padding:9px 4px;text-align:center;cursor:pointer;font-size:12px;font-weight:800;background:'+(i===0?'#dbeafe':'#fff')+';color:'+(i===0?'var(--p)':'var(--txt)')+'">'+v[1]+'</div>';}).join('')+
+    '</div><input type="hidden" id="mMH" value="0.5">'+
+    '<button class="btn bp" onclick="saveMnA()">Save Karo</button></div>';
+}
+window.selMH=function(el,v){document.querySelectorAll('#aM div[onclick]').forEach(function(e){e.style.borderColor='var(--brd)';e.style.background='#fff';e.style.color='var(--txt)';});el.style.borderColor='var(--p)';el.style.background='#dbeafe';el.style.color='var(--p)';document.getElementById('mMH').value=v;};
+window.saveMnA=async function(){
+  var lid=document.getElementById('mML').value,sid=document.getElementById('mMS').value,dt=getDateVal('mMD'),hz=parseFloat(document.getElementById('mMH').value)||0.5;
+  if(!lid||!sid||!dt){sA('Sabhi fields zaroori','err');return;}
+  var labs=D.labs,sites=D.sites;
+  var lab=labs.find(function(l){return l.id===lid;}),site=sites.find(function(s){return s.id===sid;});
+  try{
+    await db.collection('attendance').add({labourId:lid,labourName:lab.name,labourRole:lab.role,siteId:sid,siteName:site.name,date:dt,hazri:hz,isManual:true,location:'Manual',checkInTime:firebase.firestore.FieldValue.serverTimestamp(),checkOutTime:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    sA('\u2705 Manual hazri saved!','ok');
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== PAYMENTS =====
+// ===== PAYMENTS — instant from D =====
+function ldPayD(){
+  var c=document.getElementById('pD');
+  var results=D.labs.map(function(lab){
+    var d=calcLabDue(lab.id,lab.rate);
+    return{lab:lab,hz:d.hz,earned:d.earned,paid:d.paid,due:d.due};
+  }).sort(function(a,b){return b.due-a.due;});
+  c.innerHTML=results.map(function(row){
+    var nm=row.lab.name.replace(/'/g,'');
+    return'<div class="li"><div>'+
+      '<div class="nm">'+row.lab.name+' <span class="bad bl">'+row.lab.role+'</span></div>'+
+      '<div class="sb">Hazri: '+row.hz+' \u00B7 Bana: '+fm(row.earned)+' \u00B7 Mila: '+fm(row.paid)+'</div>'+
+      '<div class="sb" style="color:'+(row.due>0?'var(--r)':'var(--g)')+';font-weight:800;">Due: '+fm(row.due)+'</div>'+
+      '</div><button class="btn bg bsm" onclick="openPY(\''+row.lab.id+'\',\''+nm+'\','+row.due.toFixed(0)+')">Pay</button></div>';
+  }).join('')||'<div class="empty"><div class="ei">\u2705</div><p>Sab clear!</p></div>';
+}
+function ldPayW(){
+  var c=document.getElementById('pW');
+  var ws=wkStart();
+  var results=D.labs.map(function(lab){
+    var d=calcLabPeriod(lab.id,lab.rate,ws);
+    return{name:lab.name,role:lab.role,hz:d.hz,earned:d.earned,paid:d.paid,due:d.due};
+  });
+  var tE=0,tP=0;results.forEach(function(r){tE+=r.earned;tP+=r.paid;});
+  var we=td();
+  c.innerHTML='<div class="card" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);"><div style="font-size:11px;font-weight:800;color:#065f46;text-transform:uppercase;margin-bottom:7px;">&#128197; Is Hafte ('+fds(ws)+' \u2014 '+fds(we)+')</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;"><div><div style="font-size:16px;font-weight:800;color:#059669;">'+fm(tE)+'</div><div style="font-size:10px;color:#065f46;">Bana</div></div><div><div style="font-size:16px;font-weight:800;color:var(--p);">'+fm(tP)+'</div><div style="font-size:10px;color:#065f46;">Mila</div></div><div><div style="font-size:16px;font-weight:800;color:var(--r);">'+fm(tE-tP)+'</div><div style="font-size:10px;color:#065f46;">Due</div></div></div></div>'+
+  results.filter(function(r){return r.hz>0;}).map(function(row){return'<div class="li"><div><div class="nm">'+row.name+' <span class="bad bl">'+row.role+'</span></div><div class="sb">Hazri: '+row.hz+' \u00B7 Bana: '+fm(row.earned)+' \u00B7 Mila: '+fm(row.paid)+'</div></div><span style="font-weight:800;color:'+(row.due>0?'var(--r)':'var(--g)')+'">'+fm(row.due)+'</span></div>';}).join('')||'<div class="empty"><p>Is hafte koi kaam nahi</p></div>';
+}
+function ldPayMN(){
+  var c=document.getElementById('pMN');
+  var ms=moStart();
+  var results=D.labs.map(function(lab){
+    var d=calcLabPeriod(lab.id,lab.rate,ms);
+    return{name:lab.name,role:lab.role,hz:d.hz,earned:d.earned,paid:d.paid,due:d.due};
+  });
+  var tE=0,tP=0;results.forEach(function(r){tE+=r.earned;tP+=r.paid;});
+  var we=td();
+  c.innerHTML='<div class="card" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe);"><div style="font-size:11px;font-weight:800;color:#1e40af;text-transform:uppercase;margin-bottom:7px;">&#128198; Is Mahine ('+fds(ms)+' \u2014 '+fds(we)+')</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;"><div><div style="font-size:16px;font-weight:800;color:var(--p);">'+fm(tE)+'</div><div style="font-size:10px;color:#1e40af;">Bana</div></div><div><div style="font-size:16px;font-weight:800;color:#059669;">'+fm(tP)+'</div><div style="font-size:10px;color:#1e40af;">Mila</div></div><div><div style="font-size:16px;font-weight:800;color:var(--r);">'+fm(tE-tP)+'</div><div style="font-size:10px;color:#1e40af;">Due</div></div></div></div>'+
+  results.map(function(row){return'<div class="li"><div><div class="nm">'+row.name+' <span class="bad bl">'+row.role+'</span></div><div class="sb">Hazri: '+row.hz+' \u00B7 Bana: '+fm(row.earned)+' \u00B7 Mila: '+fm(row.paid)+'</div></div><span style="font-weight:800;color:'+(row.due>0?'var(--r)':'var(--g)')+'">'+fm(row.due)+'</span></div>';}).join('')||'<div class="empty"><p>Is mahine koi kaam nahi</p></div>';
+}
+function ldPayH(){
+  var c=document.getElementById('pH');
+  var sorted=D.pay.slice().sort(function(a,b){return b.date>a.date?1:-1;}).slice(0,100);
+  c.innerHTML=sorted.length?sorted.map(function(r){return'<div class="li"><div><div class="nm">'+r.labourName+'</div><div class="sb">'+fds(r.date)+(r.note?' \u00B7 '+r.note:'')+'</div></div><span style="font-weight:800;color:var(--g);">'+fm(r.amount)+'</span></div>';}).join(''):'<div class="empty"><p>Koi payment nahi</p></div>';
+}
+function showPF(){
+  var labs=D.labs;
+  document.getElementById('pF').innerHTML='<div class="card"><div class="fg"><label>Period</label><select id="PPD"><option value="weekly">Weekly (7 din)</option><option value="monthly">Monthly (30 din)</option><option value="all">Sabka</option></select></div><div class="fg"><label>Labour (Optional)</label><select id="PPL"><option value="">Sabhi</option>'+labs.map(function(l){return'<option value="'+l.id+'">'+l.name+'</option>';}).join('')+'</select></div><div class="pprint"><button class="pprn" onclick="genPayRpt(\'print\')">&#128424;\uFE0F Print</button><button class="ppdf" onclick="genPayRpt(\'pdf\')">&#128229; PDF</button></div></div>';
+}
+window.openPY=function(lid,nm,due){
+  document.getElementById('PYI').innerHTML='<strong>'+nm+'</strong><br>Due: <strong style="color:var(--g);">'+fm(due)+'</strong>';
+  document.getElementById('PYLID').value=lid;document.getElementById('PYLNM').value=nm;
+  document.getElementById('PYA').value=Math.max(0,Math.round(due));
+  setDateVal('PYD');document.getElementById('PYN').value='';om('mPY');
+};
+window.savePAY=async function(){
+  var lid=document.getElementById('PYLID').value,nm=document.getElementById('PYLNM').value;
+  var amt=parseFloat(document.getElementById('PYA').value)||0;
+  if(!amt){sA('Amount daalo','err');return;}
+  try{
+    await db.collection('payments').add({labourId:lid,labourName:nm,amount:amt,date:getDateVal('PYD'),note:document.getElementById('PYN').value,paidBy:CU?CU.id:'admin',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cm('mPY');sA('\u2705 Payment ho gayi!','ok');rfr('payments').then(function(){ldPayD();ldStats();});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+async function genPayRpt(mode){
+  sA('Report ban rahi hai...','info');
+  try{
+    var pd=document.getElementById('PPD')?document.getElementById('PPD').value:'all';
+    var fid=document.getElementById('PPL')?document.getElementById('PPL').value:'';
+    var now=new Date(),fr='2000-01-01';
+    if(pd==='weekly')fr=new Date(now-7*864e5).toISOString().split('T')[0];
+    else if(pd==='monthly')fr=new Date(now-30*864e5).toISOString().split('T')[0];
+    var co=SETS.company||'Labour-Pro';
+    var labs=D.labs;if(fid)labs=labs.filter(function(l){return l.id===fid;});
+    var rows=[],tH=0,tE=0,tP=0,tD=0;
+    labs.forEach(function(lab){
+      var r=lab.rate||0;
+      var hz=0;D.att.filter(function(a){return a.labourId===lab.id&&(pd==='all'||a.date>=fr);}).forEach(function(a){hz+=parseFloat(a.hazri||0);});
+      var pp=0;D.pay.filter(function(p){return p.labourId===lab.id&&(pd==='all'||p.date>=fr);}).forEach(function(p){pp+=parseFloat(p.amount||0);});
+      var av=0;D.adv.filter(function(a){return a.labourId===lab.id;}).forEach(function(a){if(a.type==='give')av+=parseFloat(a.amount||0);else av-=parseFloat(a.amount||0);});
+      var ea=hz*r,due=ea-pp-av;tH+=hz;tE+=ea;tP+=pp;tD+=Math.max(0,due);
+      rows.push([lab.name,lab.role,''+hz,'Rs'+r,'Rs'+ea,'Rs'+pp,'Rs'+av,'Rs'+Math.max(0,due)]);
+    });
+    var P=new jspdf.jsPDF();
+    P.setFillColor(26,86,219);P.rect(0,0,210,22,'F');P.setTextColor(255,255,255);P.setFontSize(16);P.setFont('helvetica','bold');P.text(co,105,13,{align:'center'});P.setTextColor(0,0,0);
+    P.setFontSize(12);P.text('Payment Report \u2014 '+pd,105,29,{align:'center'});
+    P.autoTable({head:[['Naam','Role','Hazri','Rate','Bana','Mila','Advance','Due']],body:rows,startY:34,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]},foot:[['TOTAL','',''+tH,'','Rs'+tE,'Rs'+tP,'','Rs'+tD]],footStyles:{fontStyle:'bold',fillColor:[220,240,255]}});
+    // Blob preview
+    var blob2=P.output('blob');var url2=URL.createObjectURL(blob2);
+    var w3=window.open(url2,'_blank');
+    if(!w3){var a2=document.createElement('a');a2.href=url2;a2.download='payment-report.pdf';a2.click();}
+    setTimeout(function(){URL.revokeObjectURL(url2);},60000);
+    sA('\u2705 Preview khul raha hai!','ok');
+  }catch(e){sA('Error: '+e.message,'err');}
+}
+
+// ===== ADVANCE =====
+// ===== ADVANCE — instant from D =====
+function ldAdvs(){
+  var c=document.getElementById('AVLst');
+  if(!D.adv.length){c.innerHTML='<div class="empty"><div class="ei">&#127974;</div><p>Koi advance nahi</p></div>';return;}
+  var balMap={};
+  D.adv.forEach(function(r){
+    if(!balMap[r.labourName])balMap[r.labourName]=0;
+    if(r.type==='give')balMap[r.labourName]+=parseFloat(r.amount||0);
+    else balMap[r.labourName]-=parseFloat(r.amount||0);
+  });
+  var balHtml='<div style="background:#eff6ff;border-radius:11px;padding:12px;margin:8px 12px;"><div style="font-size:11px;font-weight:800;color:var(--p);text-transform:uppercase;margin-bottom:8px;">&#127974; Net Balance</div>'+
+    Object.keys(balMap).map(function(nm){var bal=balMap[nm];return'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--brd);"><span style="font-weight:800;font-size:14px;">'+nm+'</span><span style="font-weight:900;font-size:15px;color:'+(bal>0?'var(--g)':bal<0?'var(--r)':'var(--sub)')+'">'+fm(bal)+' '+(bal>0?'bacha':bal<0?'zyada kata':'clear')+'</span></div>';}).join('')+'</div>';
+  var sorted=D.adv.slice().sort(function(a,b){return b.date>a.date?1:-1;});
+  c.innerHTML=balHtml+sorted.map(function(r){return'<div class="li"><div><div class="nm">'+r.labourName+'</div><div class="sb">'+fds(r.date)+' \u00B7 '+(r.type==='give'?'Advance Diya':'Advance Kata')+(r.note?' \u00B7 '+r.note:'')+'</div></div><span style="font-weight:800;color:'+(r.type==='give'?'var(--g)':'var(--r)')+'">'+(r.type==='give'?'+':'-')+fm(r.amount)+'</span></div>';}).join('');
+}
+// ===== EXPENSES — instant from D =====
+function ldExps(){
+  var c=document.getElementById('ELst');
+  c.innerHTML=D.exp.length?D.exp.map(function(r){return'<div class="li"><div><div class="nm">'+r.item+'</div><div class="sb">'+(r.siteName||'-')+' \u00B7 '+fds(r.date)+(r.note?' \u00B7 '+r.note:'')+'</div></div><span style="font-weight:800;color:var(--r);">'+fm(r.amount)+'</span></div>';}).join(''):'<div class="empty"><div class="ei">&#129534;</div><p>Koi kharcha nahi</p></div>';
+}
+window.oADV=function(){
+  var labs=D.labs;
+  var sel=document.getElementById('AVL2');sel.innerHTML='<option value="">Select karo</option>';
+  labs.forEach(function(l){sel.innerHTML+='<option value="'+l.id+'">'+l.name+' ('+l.role+')</option>';});
+  ['AVA','AVN'].forEach(function(id){document.getElementById(id).value='';});
+  setDateVal('AVD');document.getElementById('AVT').value='give';om('mAV');
+};
+window.saveADV=async function(){
+  var lid=document.getElementById('AVL2').value,type=document.getElementById('AVT').value,amt=parseFloat(document.getElementById('AVA').value)||0;
+  if(!lid||!amt){sA('Labour aur amount zaroori','err');return;}
+  var lab=D.labs.find(function(l){return l.id===lid;});
+  try{
+    await db.collection('advances').add({labourId:lid,labourName:lab.name,type:type,amount:amt,date:getDateVal('AVD'),note:document.getElementById('AVN').value,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cm('mAV');sA('\u2705 Advance saved!','ok');rfr('advances').then(function(){ldAdvs();ldStats();});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== EXPENSES =====
+window.oEXP=function(){
+  var sel=document.getElementById('EXS');
+  var sites=D.sites;sel.innerHTML='<option value="">Select karo</option>';
+  sites.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  ['EXI','EXA','EXN'].forEach(function(id){document.getElementById(id).value='';});
+  setDateVal('EXD');om('mEX');
+};
+window.saveEXP=async function(){
+  var sid=document.getElementById('EXS').value,item=document.getElementById('EXI').value.trim(),amt=parseFloat(document.getElementById('EXA').value)||0;
+  if(!sid||!item||!amt){sA('Sabhi fields zaroori','err');return;}
+  var sites=D.sites;var site=sites.find(function(s){return s.id===sid;});
+  try{
+    await db.collection('expenses').add({siteId:sid,siteName:site.name,item:item,amount:amt,date:getDateVal('EXD'),note:document.getElementById('EXN').value,addedBy:CU?CU.id:'admin',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cm('mEX');sA('\u2705 Kharcha saved!','ok');rfr('expenses').then(ldExps);
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== MACHINES =====
+function ldMachsInit(){
+  document.querySelectorAll('#MM .tab').forEach(function(t,i){t.classList.toggle('on',i===0);});
+  document.getElementById('MLst').style.display='block';
+  document.getElementById('MTLog').style.display='none';
+  document.getElementById('MTSum').style.display='none';
+  ldMachs();
+}
+function ldMachs(){
+  var c=document.getElementById('MLst');
+  if(!D.mach.length){c.innerHTML='<div class="empty"><div class="ei">&#9881;&#65039;</div><p>Koi machine nahi<br>Upar + Naya dabao</p></div>';return;}
+  var byLoc={};
+  D.mach.forEach(function(r){var loc=r.siteName||'Godown';if(!byLoc[loc])byLoc[loc]=0;byLoc[loc]+=(r.qty||1);});
+  var sum='<div class="card" style="padding:10px 12px;background:#eff6ff;"><div style="font-size:10px;font-weight:800;color:var(--p);text-transform:uppercase;margin-bottom:7px;">&#128202; Location Summary</div><div style="display:flex;flex-wrap:wrap;gap:5px;">';
+  Object.keys(byLoc).forEach(function(loc){sum+='<span style="background:#dbeafe;color:var(--p);padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800;">&#128205; '+loc+': '+byLoc[loc]+'</span>';});
+  sum+='</div></div>';
+  c.innerHTML=sum+D.mach.map(function(r){
+    var loc=(r.siteName||'Godown').replace(/'/g,'');
+    return'<div class="li"><div><div class="nm">'+(MN[r.type]||r.type)+' <span class="bad bl">Qty: '+(r.qty||1)+'</span></div><div class="sb">&#128205; '+(r.siteName||'Godown')+(r.note?' \u00B7 '+r.note:'')+'</div></div><div style="display:flex;gap:5px;"><button class="btn bw bsm" onclick="oTR(\''+r.id+'\',\''+r.type+'\',\''+loc+'\','+(r.qty||1)+')">&#128260; Transfer</button><button class="btn br bsm" onclick="askDL(\''+r.id+'\',\''+(MN[r.type]||r.type)+'\',\'mach\')">Del</button></div></div>';
+  }).join('');
+}
+window.mTab=function(t,el){
+  document.querySelectorAll('#MM .tab').forEach(function(x){x.classList.remove('on');});el.classList.add('on');
+  ['MLst','MTLog','MTSum'].forEach(function(id){document.getElementById(id).style.display='none';});
+  if(t==='L'){document.getElementById('MLst').style.display='block';ldMachs();}
+  else if(t==='H'){document.getElementById('MTLog').style.display='block';ldMachLog();}
+  else{document.getElementById('MTSum').style.display='block';ldMachSum();}
+};
+function ldMachLog(){
+  var c=document.getElementById('MTLog');
+  c.innerHTML=D.machTr.length?D.machTr.map(function(r){return'<div class="li"><div><div class="nm">'+(MN[r.machType]||r.machType||'-')+' <span class="bad bl">Qty: '+(r.qty||1)+'</span></div><div class="sb">'+r.fromSite+' \u2192 '+r.toSite+(r.labourName?' \u00B7 '+r.labourName:'')+' \u00B7 '+fds(r.date)+'</div></div></div>';}).join(''):'<div class="empty"><div class="ei">&#128203;</div><p>Koi transfer history nahi</p></div>';
+}
+function ldMachSum(){
+  var c=document.getElementById('MTSum');
+  if(!D.mach.length){c.innerHTML='<div class="empty"><p>Koi machine nahi</p></div>';return;}
+  var byType={},bySite={};
+  D.mach.forEach(function(r){var type=MN[r.type]||r.type;var site=r.siteName||'Godown';var qty=r.qty||1;if(!byType[type])byType[type]=0;byType[type]+=qty;if(!bySite[site])bySite[site]=[];bySite[site].push({type:type,qty:qty});});
+  c.innerHTML='<div class="st">Type Wise</div>'+Object.keys(byType).map(function(t){return'<div class="li"><div class="nm">'+t+'</div><span class="bad bl">Kul: '+byType[t]+'</span></div>';}).join('')+
+  '<div class="st">Site Wise</div>'+Object.keys(bySite).map(function(s){return'<div class="card" style="margin:4px 12px;"><div style="font-weight:800;color:var(--p);margin-bottom:5px;">&#128205; '+s+'</div>'+bySite[s].map(function(i){return'<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--brd);font-size:13px;"><span>'+i.type+'</span><span style="font-weight:800;">'+i.qty+'</span></div>';}).join('')+'</div>';}).join('');
+}
+window.oMC=function(){
+  var sel=document.getElementById('MCS');sel.innerHTML='<option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option>';
+  D.sites.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  document.getElementById('MCQ').value='1';document.getElementById('MCN').value='';om('mMC');
+};
+window.saveMC=async function(){
+  var sid=document.getElementById('MCS').value;
+  var site=D.sites.find(function(s){return s.id===sid;});
+  var data={type:document.getElementById('MCT').value,siteId:sid,siteName:sid==='godown'?'Godown':sid==='repairing'?'Repairing':site?site.name:'Godown',qty:parseInt(document.getElementById('MCQ').value)||1,note:document.getElementById('MCN').value,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    await db.collection('machines').add(data);
+    cm('mMC');sA('\u2705 Machine saved!','ok');
+    await rfr('machines');ldMachsInit();ldStats();
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+window.oTR=function(id,type,curSite,curQty){
+  var sel=document.getElementById('TRS');
+  sel.innerHTML='<option value="godown">Godown</option><option value="repairing">&#128295; Repairing</option>';
+  D.sites.forEach(function(s){if(s.name!==curSite)sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  var lsel=document.getElementById('TRLab');lsel.innerHTML='<option value="">Select karo (optional)</option>';
+  D.labs.forEach(function(l){lsel.innerHTML+='<option value="'+l.name+' ('+l.role+')">'+l.name+' ('+l.role+')</option>';});
+  var qty=parseInt(curQty)||1;
+  document.getElementById('TRI').innerHTML='Machine: <strong>'+(MN[type]||type)+'</strong><br>Location: <strong>'+curSite+'</strong> | Available Qty: <strong>'+qty+'</strong>';
+  document.getElementById('TRID').value=id;document.getElementById('TRType').value=type;
+  document.getElementById('TRFrom').value=curSite;document.getElementById('TRNote').value='';
+  document.getElementById('TRMaxQty').value=qty;
+  var qtyEl=document.getElementById('TRQty');qtyEl.value=1;qtyEl.max=qty;
+  var info=document.getElementById('TRQtyInfo');info.style.display='block';
+  info.textContent='Max '+qty+' transfer kar sakte ho';
+  om('mTR');
+};
+window.saveTR=async function(){
+  var id=document.getElementById('TRID').value,sid=document.getElementById('TRS').value;
+  var type=document.getElementById('TRType').value,fromSite=document.getElementById('TRFrom').value;
+  var labNm=document.getElementById('TRLab').value,note=document.getElementById('TRNote').value;
+  var transferQty=parseInt(document.getElementById('TRQty').value)||1;
+  var maxQty=parseInt(document.getElementById('TRMaxQty').value)||1;
+  if(transferQty<1||transferQty>maxQty){sA('Qty 1 se '+maxQty+' ke beech honi chahiye','err');return;}
+  var sites=D.sites;var site=sites.find(function(s){return s.id===sid;});
+  var toSite=sid==='godown'?'Godown':sid==='repairing'?'Repairing':site?site.name:'Godown';
+  var toSiteId=sid==='godown'||sid==='repairing'?sid:sid;
+  var remainQty=maxQty-transferQty;
+  try{
+    if(remainQty===0){
+      // Move entire entry to new location
+      await db.collection('machines').doc(id).update({siteId:toSiteId,siteName:toSite,qty:transferQty,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }else{
+      // Reduce original qty, create new entry for transferred qty
+      await db.collection('machines').doc(id).update({qty:remainQty,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      var origDoc=await db.collection('machines').doc(id).get();var origData=origDoc.data();
+      await db.collection('machines').add({type:origData.type,siteId:toSiteId,siteName:toSite,qty:transferQty,note:note||origData.note||'',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    await db.collection('machineTransfers').add({machineId:id,machType:type,fromSite:fromSite,toSite:toSite,qty:transferQty,labourName:labNm||'Admin',note:note,date:td(),transferredBy:CU?CU.name:'Admin',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    cm('mTR');sA('\u2705 '+transferQty+' machine transfer ho gaya!','ok');Promise.all([rfr('machines'),rfr('machineTransfers')]).then(function(){ldMachsInit();ldStats();});
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== REPORTS =====
+function iRpts(){
+  var sel=document.getElementById('RST');
+  sel.innerHTML='<option value="">Sabhi Sites</option>';
+  D.sites.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  var now=new Date();setDateVal('RT');
+  setDateVal('RF');document.getElementById('RF').value=toDisplay(new Date(now-30*864e5).toISOString().split('T')[0]);
+}
+window.mkR=async function(type){
+  var fr=toStorage(document.getElementById('RF').value),to=toStorage(document.getElementById('RT').value),sid=document.getElementById('RST').value;
+  sA('Report ban rahi hai...','info');
+  try{
+    var co=SETS.company||'Labour-Pro';
+    var P=new jspdf.jsPDF();
+    function addHeader(P,title){
+      P.setFillColor(26,86,219);P.rect(0,0,210,22,'F');
+      P.setTextColor(255,255,255);P.setFontSize(16);P.setFont('helvetica','bold');P.text(co,105,13,{align:'center'});
+      P.setTextColor(0,0,0);P.setFontSize(12);P.text(title,105,30,{align:'center'});
+      P.setFontSize(8);P.text(fds(fr)+' se '+fds(to),105,37,{align:'center'});
+    }
+    var types=type==='all'?['att','pay','adv','exp','mach','site']:[type];
+    var titles={att:'Hazri Report',pay:'Payment Report',adv:'Advance Report',exp:'Kharcha Report',mach:'Machine Report',site:'Site Summary'};
+    var firstSection=true;
+    for(var ti=0;ti<types.length;ti++){
+      var t=types[ti];
+      if(!firstSection)P.addPage();
+      firstSection=false;
+      addHeader(P,titles[t]);
+      var rows=[];
+      if(t==='att'){
+        var sn2=sid?await db.collection('attendance').where('siteId','==',sid).where('date','>=',fr).where('date','<=',to).get():await db.collection('attendance').where('date','>=',fr).where('date','<=',to).get();
+        rows=sn2.docs.map(function(d){var r=d.data();return[fds(r.date),r.labourName,r.labourRole,r.siteName||'-',r.hazri||0,r.sqft||0];});
+        P.autoTable({head:[['Date','Naam','Role','Site','Hazri','Sqft']],body:rows,startY:42,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]}});
+      }else if(t==='pay'){
+        var sn2=await db.collection('payments').where('date','>=',fr).where('date','<=',to).get();
+        var tot=0;rows=sn2.docs.map(function(d){var r=d.data();tot+=r.amount||0;return[fds(r.date),r.labourName,'Rs'+(r.amount||0),r.note||'-'];});
+        P.autoTable({head:[['Date','Naam','Amount','Note']],body:rows,startY:42,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]},foot:[['Total','','Rs'+tot,'']],footStyles:{fontStyle:'bold'}});
+      }else if(t==='adv'){
+        // Advance report: NO date filter — show ALL entries for complete balance picture
+        var sn2=await db.collection('advances').orderBy('date','asc').get();
+        var advDocs=sn2.docs.map(function(d){return d.data();});
+        if(!advDocs.length){
+          P.setFontSize(11);P.text('Koi advance entry nahi',105,60,{align:'center'});
+        }else{
+          // All entries table — Diya aur Kata dono
+          rows=advDocs.map(function(r){
+            var amt=parseFloat(r.amount||0);
+            var type=r.type==='give'?'Diya (+)':'Kata (-)';
+            return[fds(r.date),r.labourName,type,'Rs'+amt,r.note||'-'];
+          });
+          P.autoTable({
+            head:[['Date','Naam','Type','Amount','Note']],
+            body:rows,startY:42,styles:{fontSize:8},
+            headStyles:{fillColor:[26,86,219]},
+            didParseCell:function(data){
+              if(data.section==='body'&&data.column.index===2){
+                if(data.cell.raw&&data.cell.raw.indexOf('Diya')>=0)data.cell.styles.textColor=[5,150,105];
+                else data.cell.styles.textColor=[220,38,38];
+              }
+            }
+          });
+          // Net balance per labour
+          var balMap={};
+          advDocs.forEach(function(r){
+            if(!balMap[r.labourName])balMap[r.labourName]={diya:0,kata:0};
+            if(r.type==='give')balMap[r.labourName].diya+=parseFloat(r.amount||0);
+            else balMap[r.labourName].kata+=parseFloat(r.amount||0);
+          });
+          var balY=P.lastAutoTable.finalY+10;
+          P.setFillColor(26,86,219);P.rect(14,balY,182,8,'F');
+          P.setFontSize(11);P.setFont('helvetica','bold');
+          P.setTextColor(255,255,255);
+          P.text('Net Balance Summary — Har Labour Ka',105,balY+6,{align:'center'});
+          P.setTextColor(0,0,0);
+          var balRows=Object.keys(balMap).map(function(nm){
+            var b=balMap[nm];
+            var net=b.diya-b.kata;
+            return[nm,'Rs'+b.diya,'Rs'+b.kata,'Rs'+net,(net>0?'Bacha':net<0?'Zyada Kata':'Clear')];
+          });
+          P.autoTable({
+            head:[['Labour','Total Diya','Total Kata','Net Balance','Status']],
+            body:balRows,startY:balY+10,styles:{fontSize:9},
+            headStyles:{fillColor:[30,58,138]},
+            columnStyles:{3:{halign:'right'},4:{halign:'center'}}
+          });
+        }
+      }else if(t==='exp'){
+        var sn2=sid?await db.collection('expenses').where('siteId','==',sid).where('date','>=',fr).where('date','<=',to).get():await db.collection('expenses').where('date','>=',fr).where('date','<=',to).get();
+        var tot=0;rows=sn2.docs.map(function(d){var r=d.data();tot+=r.amount||0;return[fds(r.date),r.siteName||'-',r.item,'Rs'+(r.amount||0),r.note||'-'];});
+        P.autoTable({head:[['Date','Site','Item','Amount','Note']],body:rows,startY:42,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]},foot:[['Total','','','Rs'+tot,'']],footStyles:{fontStyle:'bold'}});
+      }else if(t==='mach'){
+        var sn2=await db.collection('machines').get();
+        rows=sn2.docs.map(function(d){var r=d.data();return[MN[r.type]||r.type,r.siteName||'Godown',r.qty||1];});
+        P.autoTable({head:[['Machine','Location','Qty']],body:rows,startY:42,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]}});
+      }else if(t==='site'){
+        var sites2=sid?[...((D.sites).filter(function(s){return s.id===sid;}))]:(D.sites);
+        rows=[];
+        for(var i=0;i<sites2.length;i++){
+          var s=sites2[i];
+          var res2=await Promise.all([db.collection('expenses').where('siteId','==',s.id).get(),db.collection('attendance').where('siteId','==',s.id).get()]);
+          var et=0;res2[0].forEach(function(e){et+=e.data().amount||0;});
+          var hz2=0,sq2=0;res2[1].forEach(function(a){hz2+=parseFloat(a.data().hazri||0);sq2+=parseFloat(a.data().sqft||0);});
+          rows.push([s.name,s.client||'-',hz2,sq2,'Rs'+et,s.status]);
+        }
+        P.autoTable({head:[['Site','Client','Hazri','Sqft','Kharcha','Status']],body:rows,startY:42,styles:{fontSize:8},headStyles:{fillColor:[26,86,219]}});
+      }
+    }
+    // PREVIEW using blob URL — no "Cannot open" error
+    var blob=P.output('blob');
+    var url=URL.createObjectURL(blob);
+    var w2=window.open(url,'_blank');
+    if(!w2){
+      // Fallback if popup blocked
+      var a=document.createElement('a');a.href=url;a.download=(type==='all'?'poora':type)+'-report-'+td()+'.pdf';a.click();
+    }
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    sA('\u2705 Preview khul raha hai!','ok');
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== RUNNING BILL =====
+async function iBill(){
+  bItems=[];advItems=[];
+  document.getElementById('BIT').innerHTML='';
+  var ae=document.getElementById('advEntries');if(ae)ae.innerHTML='';
+  setDateVal('BD');
+  // Auto generate bill number
+  try{
+    var sn=await db.collection('bills').orderBy('createdAt','desc').limit(1).get();
+    var nextNum=1;
+    if(!sn.empty){var last=sn.docs[0].data().billNo||'BILL-000';var m=last.match(/(\d+)$/);if(m)nextNum=parseInt(m[1])+1;}
+    document.getElementById('BN').value='BILL-'+('000'+nextNum).slice(-3);
+  }catch(e){document.getElementById('BN').value='BILL-001';}
+  var sites=D.sites;
+  var sel=document.getElementById('BS');sel.innerHTML='<option value="">Select karo</option>';
+  sites.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  calcB();
+}
+window.addBI=function(){
+  var id=bItems.length;bItems.push({desc:'',lFt:0,lIn:0,wFt:0,wIn:0,sqft:0,rate:0,amount:0});
+  var c=document.getElementById('BIT');
+  var el=document.createElement('div');el.id='bi'+id;el.className='bi-row';
+  el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">'+
+    '<span style="font-weight:800;font-size:14px;color:var(--p);">&#128208; Item '+(id+1)+'</span>'+
+    '<button onclick="rmBI('+id+')" style="background:#fee2e2;border:none;color:#dc2626;font-size:12px;cursor:pointer;padding:4px 10px;border-radius:7px;font-weight:800;">\u2715 Hatao</button></div>'+
+    '<div class="fg"><label>Description of Work</label><input type="text" oninput="upBI('+id+',this.value)" placeholder="Kaam ka naam..."></div>'+
+    '<div style="background:#eff6ff;border-radius:10px;padding:11px;margin-bottom:10px;">'+
+    '<div style="font-size:11px;font-weight:800;color:#1e40af;text-transform:uppercase;margin-bottom:9px;">&#128207; Measurement (Ft\' - In\")</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr auto 1fr 1fr;gap:5px;align-items:end;">'+
+    '<div><div style="font-size:10px;font-weight:800;color:var(--sub);text-align:center;margin-bottom:3px;">L Ft</div><input type="number" min="0" placeholder="0" oninput="upM('+id+',\'lFt\',this.value)" style="width:100%;padding:9px 3px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fff;"></div>'+
+    '<div><div style="font-size:10px;font-weight:800;color:var(--sub);text-align:center;margin-bottom:3px;">L In</div><input type="number" min="0" max="11" placeholder="0" oninput="upM('+id+',\'lIn\',this.value)" style="width:100%;padding:9px 3px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fff;"></div>'+
+    '<div style="font-size:22px;font-weight:900;color:var(--p);padding-bottom:5px;text-align:center;">\u00D7</div>'+
+    '<div><div style="font-size:10px;font-weight:800;color:var(--sub);text-align:center;margin-bottom:3px;">W Ft</div><input type="number" min="0" placeholder="0" oninput="upM('+id+',\'wFt\',this.value)" style="width:100%;padding:9px 3px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fff;"></div>'+
+    '<div><div style="font-size:10px;font-weight:800;color:var(--sub);text-align:center;margin-bottom:3px;">W In</div><input type="number" min="0" max="11" placeholder="0" oninput="upM('+id+',\'wIn\',this.value)" style="width:100%;padding:9px 3px;border:1.5px solid #bfdbfe;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fff;"></div>'+
+    '</div>'+
+    '<div style="margin-top:9px;background:#dbeafe;border-radius:8px;padding:7px 11px;display:flex;justify-content:space-between;align-items:center;">'+
+    '<span style="font-size:12px;font-weight:800;color:#1e40af;">Total Sqft</span>'+
+    '<span id="bSq'+id+'" style="font-size:20px;font-weight:900;color:var(--p);">0.00</span></div></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'+
+    '<div class="fg" style="margin:0;"><label>Rate \u20b9 per Sqft</label><input type="number" min="0" placeholder="0" oninput="upM('+id+',\'rate\',this.value)" style="font-size:15px;font-weight:800;text-align:center;"></div>'+
+    '<div class="fg" style="margin:0;"><label>Amount \u20b9</label><div id="bAm'+id+'" style="padding:10px 11px;background:#d1fae5;border-radius:9px;font-size:15px;font-weight:900;color:#059669;text-align:center;">\u20b90</div></div></div>';
+  c.appendChild(el);
+};
+// Inch to decimal map (exact values per Alok's spec)
+var INCH_MAP={0:0,1:.08,2:.17,3:.25,4:.33,5:.42,6:.50,7:.58,8:.67,9:.75,10:.83,11:.92};
+function inchToDecimal(ft,inch){return (parseInt(ft)||0)+(INCH_MAP[parseInt(inch)||0]||0);}
+function smartRound(val){
+  // 9.75 × 15.25 = 148.6875 → 4 decimals = 6875 → pairs: 68,75 → bigger = 75 → 148.75
+  var str=val.toFixed(4); // e.g. "148.6875"
+  var parts=str.split('.');
+  var intPart=parseInt(parts[0]);
+  var dec=parts[1]||'0000'; // "6875"
+  while(dec.length<4)dec=dec+'0';
+  var p1=parseInt(dec.substring(0,2)); // 68
+  var p2=parseInt(dec.substring(2,4)); // 75
+  var bigger=Math.max(p1,p2);
+  if(bigger===0)return intPart;
+  return parseFloat(intPart+'.'+bigger);
+}
+window.upM=function(id,k,v){
+  if(!bItems[id])return;
+  bItems[id][k]=parseFloat(v)||0;
+  var len=inchToDecimal(bItems[id].lFt,bItems[id].lIn);
+  var wid=inchToDecimal(bItems[id].wFt,bItems[id].wIn);
+  var rawSq=len*wid;
+  var sq=smartRound(rawSq);
+  bItems[id].sqft=sq;
+  bItems[id].amount=parseFloat((sq*bItems[id].rate).toFixed(2));
+  var se=document.getElementById('bSq'+id);if(se)se.textContent=sq.toFixed(2);
+  var ae=document.getElementById('bAm'+id);if(ae)ae.textContent='\u20b9'+bItems[id].amount.toLocaleString('en-IN');
+  calcB();
+};
+window.upBI=function(id,v){if(bItems[id])bItems[id].desc=v;};
+window.rmBI=function(id){bItems[id]=null;var el=document.getElementById('bi'+id);if(el)el.remove();calcB();};
+window.addAdvEntry=function(){
+  var id=advItems.length;advItems.push({amount:0,date:td()});
+  var c=document.getElementById('advEntries');
+  var el=document.createElement('div');el.id='av'+id;
+  el.style.cssText='background:#fff7ed;border-radius:8px;padding:10px;margin-bottom:7px;border:1px solid #fed7aa;';
+  el.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-weight:800;font-size:13px;">Advance '+(id+1)+'</span><button onclick="rmAdv('+id+')" style="background:none;border:none;color:var(--r);font-size:15px;cursor:pointer;">\u2715</button></div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'+
+    '<div class="fg" style="margin:0;"><label>Amount \u20b9</label><input type="number" oninput="upAdv('+id+',\'amount\',this.value)" placeholder="Amount"></div>'+
+    '<div class="fg" style="margin:0;"><label>Date (DD/MM/YY)</label><input type="text" value="'+tdFmt()+'" placeholder="DD/MM/YY" maxlength="8" oninput="dateFmt(this);upAdv('+id+',\'date\',toStorage(this.value))" style="letter-spacing:2px;font-size:16px;font-weight:700;text-align:center;"></div></div>';
+  c.appendChild(el);
+};
+window.upAdv=function(id,k,v){if(advItems[id]){advItems[id][k]=k==='amount'?parseFloat(v)||0:v;calcB();}};
+window.rmAdv=function(id){advItems[id]=null;var el=document.getElementById('av'+id);if(el)el.remove();calcB();};
+window.calcB=function(){
+  var sub=bItems.filter(Boolean).reduce(function(s,i){return s+(i.amount||0);},0);
+  var useGst=document.getElementById('GT').checked;
+  var gp=parseFloat(document.getElementById('GPCT')?document.getElementById('GPCT').value:18)||18;
+  document.getElementById('GP').style.display=useGst?'block':'none';
+  document.getElementById('GRW').style.display=useGst?'block':'none';
+  var gst=useGst?sub*gp/100:0,tot=sub+gst;
+  document.getElementById('BSb').textContent=fm(sub);
+  document.getElementById('BG').textContent=fm(gst);
+  document.getElementById('BTot').textContent=fm(tot);
+  if(document.getElementById('GL'))document.getElementById('GL').textContent='GST ('+gp+'%)';
+  var adv=advItems.filter(Boolean).reduce(function(s,a){return s+(a.amount||0);},0);
+  var net=tot-adv;
+  var ne=document.getElementById('BNetDue');
+  if(ne){ne.textContent=fm(net);ne.style.color=net<=0?'var(--g)':'var(--r)';}
+};
+window.genBill=async function(mode){
+  if(!mode)mode='pdf';
+  var client=document.getElementById('BC').value.trim();if(!client){sA('Client naam zaroori','err');return;}
+  var items=bItems.filter(function(i){return i&&i.sqft&&i.rate;});if(!items.length){sA('Kum se kum ek item add karo','err');return;}
+  sA('Bill ban raha hai...','info');
+  try{
+    var co=SETS.company||'Labour-Pro';
+    var ct=SETS.contact||'-';
+    var siteSel=document.getElementById('BS');var siteNm=siteSel.options[siteSel.selectedIndex]?siteSel.options[siteSel.selectedIndex].text:'-';
+    var useGst=document.getElementById('GT').checked,gp=parseFloat(document.getElementById('GPCT')?document.getElementById('GPCT').value:18)||18;
+    var sub=items.reduce(function(s,i){return s+(i.amount||0);},0);
+    var gst=useGst?sub*gp/100:0,tot=sub+gst;
+    // Filter out ₹0 advances — Issue #10
+    var advL=advItems.filter(function(a){return a&&(a.amount||0)>0;});
+    var totalAdv=advL.reduce(function(s,a){return s+(a.amount||0);},0);
+    var net=tot-totalAdv;
+    var billNo=document.getElementById('BN').value||'BILL-001';
+    var billDate=getDateVal('BD');
+    var P=new jspdf.jsPDF();
+    // Header
+    P.setFillColor(26,86,219);P.rect(0,0,210,28,'F');
+    P.setTextColor(255,255,255);P.setFontSize(18);P.setFont('helvetica','bold');P.text(co,14,14);
+    P.setFontSize(9);P.setFont('helvetica','normal');P.text('Contact: '+ct,14,22);
+    P.setTextColor(0,0,0);P.setFontSize(18);P.setFont('helvetica','bold');P.text('RUNNING BILL',105,38,{align:'center'});
+    P.setFontSize(10);P.setFont('helvetica','normal');
+    P.text('Bill No: '+billNo,14,48);
+    P.text('Date: '+fds(billDate),14,55);
+    P.text('Client: '+client,14,62);
+    P.text('Site: '+siteNm,14,69);
+    // Items table
+    var rows=items.map(function(i){
+      return[i.desc||'-',(i.lFt||0)+"'-"+(i.lIn||0)+'" x '+(i.wFt||0)+"'-"+(i.wIn||0)+'"',(i.sqft||0).toFixed(2),'Rs'+(i.rate||0),'Rs'+(i.amount||0)];
+    });
+    P.autoTable({head:[['Description','Measurement','Sqft','Rate','Amount']],body:rows,startY:75,styles:{fontSize:9},headStyles:{fillColor:[26,86,219]},columnStyles:{4:{halign:'right'}}});
+    var y=P.lastAutoTable.finalY+10;
+    P.line(100,y,196,y);y+=8;
+    P.text('Sub Total:',130,y);P.text('Rs'+sub.toFixed(0),196,y,{align:'right'});y+=7;
+    if(useGst){P.text('GST ('+gp+'%):',130,y);P.text('Rs'+gst.toFixed(0),196,y,{align:'right'});y+=7;}
+    P.setFont('helvetica','bold');P.text('Total:',130,y);P.text('Rs'+tot.toFixed(0),196,y,{align:'right'});y+=7;
+    // Advance entries in PDF only if amount > 0 — Issue #9 & #10
+    // NOTE: Advance entries NOT shown in PDF as per Issue #9 request
+    // Only Net Due is shown
+    P.setFont('helvetica','bold');P.setFontSize(13);
+    P.line(100,y,196,y);y+=8;
+    P.setTextColor(net>0?220:5,net>0?38:120,net>0?38:55);
+    P.text('NET DUE:',130,y);P.text('Rs'+net.toFixed(0),196,y,{align:'right'});
+    P.setTextColor(0,0,0);P.setFont('helvetica','normal');P.setFontSize(8);P.setTextColor(150,150,150);
+    P.text('Labour-Pro | Aapka Bharosa, Hamara Kaam',105,285,{align:'center'});
+    // Save bill number to Firebase
+    try{await db.collection('bills').add({billNo:billNo,client:client,date:billDate,total:tot,net:net,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e2){}
+    // BLOB PREVIEW — fixes "Cannot open" error — Issue #10
+    var blob=P.output('blob');
+    var url=URL.createObjectURL(blob);
+    var w2=window.open(url,'_blank');
+    if(!w2){
+      // Popup blocked fallback
+      var a=document.createElement('a');a.href=url;a.download='bill-'+client.replace(/\s/g,'-')+'-'+billNo+'.pdf';a.click();
+    }
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    sA('\u2705 Bill preview khul raha hai!','ok');
+  }catch(e){sA('Bill error: '+e.message,'err');}
+};
+
+// ===== SETTINGS =====
+async function ldSET(){
+  try{
+    var sd=await db.collection('settings').doc('admin').get();
+    if(sd.exists){var d=sd.data();SETS=d;document.getElementById('SCO').value=d.company||'';document.getElementById('SCT').value=d.contact||'';document.getElementById('SADR').value=d.address||'';}
+  }catch(e){}
+  ldACList();ldFTList();ldGFList();
+}
+window.saveSET=async function(){
+  try{
+    await db.collection('settings').doc('admin').update({company:document.getElementById('SCO').value.trim(),contact:document.getElementById('SCT').value.trim(),address:document.getElementById('SADR').value.trim()});
+    sA('\u2705 Settings saved!','ok');
+  }catch(e){sA('Error: '+e.message,'err');}
+};
+window.chPin=async function(){
+  var np=document.getElementById('NP').value.trim();if(np.length!==4){sA('4-digit PIN daalo','err');return;}
+  try{await db.collection('settings').doc('admin').update({pin:np});sA('\u2705 PIN change ho gaya!','ok');document.getElementById('NP').value='';}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+
+// Access Control
+function ldACList(){
+  var c=document.getElementById('ACList');if(!c)return;
+  var perms=SETS.perms||{};
+  var mods=[
+    {k:'s_SAT',l:'&#128197; Hazri dekhna'},
+    {k:'s_PM',l:'&#128176; Payment karna'},
+    {k:'s_EM',l:'&#129534; Kharcha dalna'},
+    {k:'s_MM',l:'\u2699\uFE0F Machine dekhna'},
+    {k:'s_SMG',l:'&#128172; Site message'},
+    {k:'s_DW',l:'&#128221; Daily kaam likhna'},
+    {k:'s_LM',l:'&#128119; Labour add karna'},
+    {k:'s_SM',l:'&#127962; Site add karna'},
+  ];
+  c.innerHTML=mods.map(function(m){var on=perms[m.k]!==false;return'<div class="trow"><span style="font-size:13px;">'+m.l+'</span><label class="tgl"><input type="checkbox" '+(on?'checked':'')+' onchange="togPerm(\''+m.k+'\',this.checked)"><span class="ts"></span></label></div>';}).join('');
+}
+window.togPerm=async function(k,v){
+  if(!SETS.perms)SETS.perms={};SETS.perms[k]=v;
+  try{await db.collection('settings').doc('admin').update({perms:SETS.perms});sA((v?'\u2705 ON':'\u274C OFF'),'ok');buildMods();}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+
+// Feature Toggles
+function ldFTList(){
+  var c=document.getElementById('FTList');if(!c)return;
+  var f=SETS.features||{geo:false,notif:true,gps:true};
+  var features=[
+    {k:'geo',l:'&#128205; Geofencing \u2014 Site ke bahar block'},
+    {k:'notif',l:'&#128276; Notifications \u2014 Check-in/out alert'},
+    {k:'gps',l:'&#128506;\uFE0F GPS Location Capture'},
+  ];
+  c.innerHTML=features.map(function(ft){var on=f[ft.k]!==false;return'<div class="trow"><span style="font-size:13px;">'+ft.l+'</span><label class="tgl"><input type="checkbox" '+(on?'checked':'')+' onchange="togFeat(\''+ft.k+'\',this.checked)"><span class="ts"></span></label></div>';}).join('');
+}
+window.togFeat=async function(k,v){
+  if(!SETS.features)SETS.features={};SETS.features[k]=v;
+  try{await db.collection('settings').doc('admin').update({features:SETS.features});sA((v?'\u2705 Feature ON':'\u274C Feature OFF'),'ok');}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+
+// Geofencing List
+function ldGFList(){
+  var c=document.getElementById('GFList');if(!c)return;
+  var gs=D.sites.filter(function(s){return s.lat;});
+  c.innerHTML=gs.length?gs.map(function(s){return'<div class="li"><div><div class="nm">'+s.name+'</div><div class="sb">Radius: '+(s.geoRadius||200)+'m</div></div><span class="bad gr">ON</span></div>';}).join(''):'<div style="font-size:13px;color:var(--sub);">Abhi koi site pe geofencing set nahi hai</div>';
+}
+
+// ===== BACKUP =====
+async function ldBkp(){
+  var sd=await db.collection('settings').doc('admin').get();
+  var hasPwd=sd.exists&&sd.data().backupPwd;
+  document.getElementById('bkpLock').style.display='block';
+  document.getElementById('bkpOpen').style.display='none';
+  var lockBtn=document.querySelector('#bkpLock .btn.bp');
+  if(lockBtn)lockBtn.style.display=hasPwd?'block':'none';
+}
+window.saveBkpPwd=async function(){
+  var p1=document.getElementById('bkpP1').value,p2=document.getElementById('bkpP2').value;
+  if(!p1||p1.length<4){sA('Password 4 characters minimum','err');return;}
+  if(p1!==p2){sA('Password match nahi karta \u274C','err');return;}
+  try{await db.collection('settings').doc('admin').update({backupPwd:btoa(p1+'_lp_v3')});cm('mBkpSet');sA('\u2705 Backup password set!','ok');ldBkp();}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+window.unlockBkp=async function(){
+  var pwd=document.getElementById('bkpPwd').value;
+  var sd=await db.collection('settings').doc('admin').get();
+  if(!sd.exists||!sd.data().backupPwd){sA('Pehle password set karo','err');return;}
+  if(btoa(pwd+'_lp_v3')!==sd.data().backupPwd){sA('\u274C Wrong password!','err');return;}
+  document.getElementById('bkpLock').style.display='none';
+  document.getElementById('bkpOpen').style.display='block';
+  sA('\u2705 Unlocked!','ok');loadBkps();
+};
+window.createBkp=async function(){
+  sA('Backup ban raha hai...','info');
+  try{
+    var now=new Date();
+    var data={timestamp:now.toISOString(),date:now.toLocaleDateString('en-IN')};
+    var colls=['users','sites','attendance','payments','advances','expenses','machines','machineTransfers'];
+    await Promise.all(colls.map(function(col){return db.collection(col).get().then(function(sn){data[col]=sn.docs.map(function(d){return Object.assign({id:d.id},d.data());});});}));
+    var summary={users:data.users.length,sites:data.sites.length,attendance:data.attendance.length,payments:data.payments.length};
+    await db.collection('backups').add({timestamp:firebase.firestore.FieldValue.serverTimestamp(),dateStr:now.toLocaleDateString('en-IN'),summary:summary});
+    // Download JSON
+    var blob=new Blob([JSON.stringify(data,function(k,v){return v&&typeof v==='object'&&v.seconds!==undefined?new Date(v.seconds*1000).toISOString():v;},2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download='LP-V3-backup-'+td()+'.json';a.click();URL.revokeObjectURL(url);
+    sA('\u2705 Backup ready \u2014 download ho raha hai!','ok');loadBkps();
+  }catch(e){sA('Backup error: '+e.message,'err');}
+};
+window.loadBkps=async function(){
+  var c=document.getElementById('bkpList');c.innerHTML='<div class="loading">Loading...</div>';
+  try{
+    var sn=await db.collection('backups').orderBy('timestamp','desc').limit(20).get();
+    c.innerHTML=sn.docs.length?sn.docs.map(function(d){var r=d.data();return'<div class="li"><div><div class="nm">Backup \u2014 '+(r.dateStr||'-')+'</div><div class="sb">Users: '+(r.summary?r.summary.users:'-')+' \u00B7 Payments: '+(r.summary?r.summary.payments:'-')+'</div></div><button class="btn br bsm" onclick="delBkp(\''+d.id+'\')">Delete</button></div>';}).join(''):'<div class="empty"><div class="ei">&#128190;</div><p>Koi backup nahi\u2014upar se lo</p></div>';
+  }catch(e){c.innerHTML='<div class="empty"><p>Error</p></div>';}
+};
+window.delBkp=async function(id){
+  if(!confirm('Permanently delete? Har jagah se delete ho jayega.'))return;
+  try{await db.collection('backups').doc(id).delete();sA('\u2705 Backup delete!','ok');loadBkps();}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+
+// ===== SUP SCREENS =====
+function ldSAT(){
+  var c=document.getElementById('SATL');
+  var todayAtt=D.att.filter(function(r){return r.date===td();});
+  c.innerHTML=todayAtt.length?todayAtt.map(function(r){
+    var mp=r.lat?'<a href="https://maps.google.com/?q='+r.lat+','+r.lng+'" target="_blank" style="color:var(--p);font-size:11px;font-weight:700;">&#128205; Map</a>':'';
+    return'<div class="li"><div><div class="nm">'+r.labourName+' '+mp+'</div><div class="sb">In: '+ft(r.checkInTime)+(r.checkOutTime?' \u00B7 Out: '+ft(r.checkOutTime):'')+' \u00B7 '+(r.siteName||'-')+'</div></div><span class="bad '+(r.checkOutTime?'gr':'yl')+'">'+(r.hazri||0)+'x</span></div>';
+  }).join(''):'<div class="empty"><div class="ei">&#128197;</div><p>Aaj koi nahi aaya</p></div>';
+}
+async function ldMsgs(){
+  var sites=D.sites;
+  var sel=document.getElementById('MGS');sel.innerHTML='<option value="">Select karo</option>';
+  sites.forEach(function(s){sel.innerHTML+='<option value="'+s.id+'">'+s.name+'</option>';});
+  try{var sn=await db.collection('siteMessages').orderBy('createdAt','desc').limit(30).get();document.getElementById('MGL').innerHTML=sn.docs.map(function(d){var r=d.data();return'<div class="card"><div style="font-weight:800;">'+r.siteName+' <span style="font-size:11px;color:var(--sub);">'+fd(r.createdAt)+'</span></div><div style="font-size:13px;margin-top:4px;">'+r.message+'</div></div>';}).join('')||'<div class="empty"><p>Koi message nahi</p></div>';}catch(e){}
+}
+window.sendMG=async function(){
+  var sid=document.getElementById('MGS').value,msg=document.getElementById('MGT').value.trim();
+  if(!sid||!msg){sA('Site aur message zaroori','err');return;}
+  var sites=D.sites;var site=sites.find(function(s){return s.id===sid;});
+  try{await db.collection('siteMessages').add({siteId:sid,siteName:site.name,message:msg,senderId:CU.id,senderName:CU.name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById('MGT').value='';sA('\u2705 Message bhej diya!','ok');ldMsgs();}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+async function ldDW(){
+  setDateVal('DWD');
+  try{var sn=await db.collection('dailyWork').where('userId','==',CU.id).orderBy('date','desc').limit(10).get();document.getElementById('DWL').innerHTML=sn.docs.map(function(d){var r=d.data();return'<div class="card"><div style="font-weight:800;">'+fds(r.date)+'</div><div style="font-size:13px;margin-top:4px;">'+(r.desc||'-')+'</div></div>';}).join('')||'<div class="empty"><p>Koi entry nahi</p></div>';}
+  catch(e){}
+}
+window.saveDW=async function(){
+  var dt=getDateVal('DWD'),sites=document.getElementById('DWS').value.trim(),desc=document.getElementById('DWT').value.trim();
+  if(!dt||!desc){sA('Date aur kaam zaroori','err');return;}
+  try{await db.collection('dailyWork').add({userId:CU.id,userName:CU.name,date:dt,sites:sites,desc:desc,createdAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById('DWT').value='';document.getElementById('DWS').value='';sA('\u2705 Saved!','ok');ldDW();}
+  catch(e){sA('Error: '+e.message,'err');}
+};
+
+console.log('&#127959;\uFE0F Labour-Pro V3 \u2014 Loaded! Firebase Offline + Cache + Fast \u26A1');
+</script>
+</body>
+</html>
